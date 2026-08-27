@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🎮 Clickables Tic-Tac-Toe</title>
+<style>
+  :root{
+    --bg: #fbfbfb;
+    --card: #ffffff;
+    --muted: #64707a;
+    --accent: linear-gradient(135deg,#ff7aa2 0%,#7ee1ff 100%);
+    --accent-solid: #7ee1ff;
+    --x-color: #ff6b6b;
+    --o-color: #6b8bff;
+    --glass: rgba(255,255,255,0.6);
+    --shadow: 0 8px 24px rgba(33,40,50,0.08);
+    --radius: 14px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  /* Layout */
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: linear-gradient(180deg,#fbfcff 0%, #fffdf8 60%);
+    color:#17202a;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+  }
+
+  .container{
+    width:100%;
+    max-width:980px;
+  }
+
+  header.appbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--card);
+    padding:10px 14px;
+    border-radius:999px;
+    box-shadow:var(--shadow);
+  }
+  .brand .icon{
+    width:28px;height:28px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#ffd7a8,#ffd1f0);
+    font-size:16px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.06);
+  }
+  .brand .title{
+    font-weight:700;
+    letter-spacing:-0.02em;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  /* Card */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:var(--shadow);
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns: 360px 1fr;
+    gap:20px;
+  }
+
+  /* Responsive */
+  @media (max-width:860px){
+    .layout{grid-template-columns: 1fr; align-items:start}
+  }
+
+  /* Left panel: controls */
+  .left{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .scoreboard{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .score-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    width:100%;
+    background:linear-gradient(180deg, rgba(126,225,255,0.06), rgba(255,122,162,0.03));
+    padding:10px;
+    border-radius:12px;
+  }
+  .score-labels{display:flex;gap:8px;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .score-values{display:flex;gap:8px;justify-content:space-between;font-weight:700;font-size:18px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  button.btn{
+    appearance:none;border:0;padding:10px 14px;border-radius:10px;
+    background:linear-gradient(180deg,#fff,#f7f9fb);
+    box-shadow:0 6px 16px rgba(23,32,42,0.06);
+    cursor:pointer;font-weight:600;color:#14202a;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  button.btn:active{transform:translateY(1px) scale(.997)}
+  button.ghost{background:transparent;border:1px solid rgba(20,32,42,0.06)}
+
+  .mode-select{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    padding:8px 12px;border-radius:999px;background:#f7fbff;border:1px solid rgba(20,32,42,0.04);
+    cursor:pointer;font-weight:600;color:var(--muted);
+    transition:transform .12s ease, background .12s;
+  }
+  .chip.active{background:var(--accent); color:#07304a; box-shadow:0 8px 18px rgba(12, 60, 90, 0.08)}
+  .chip:focus{outline:3px solid rgba(126,225,255,0.25); outline-offset:2px}
+
+  /* Right: board area */
+  .right{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    align-items:center;
+  }
+
+  .board-wrap{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .board{
+    width:320px;height:320px;
+    max-width:min(72vmin,420px);
+    max-height:min(72vmin,420px);
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr);
+    gap:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+    padding:12px;
+    border-radius:18px;
+    box-shadow:0 18px 40px rgba(16,24,40,0.06);
+    position:relative;
+  }
+
+  .cell{
+    background:linear-gradient(180deg,#ffffff,#fcfdff);
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:56px;
+    font-weight:800;
+    color:var(--x-color);
+    cursor:pointer;
+    user-select:none;
+    transition:transform .16s cubic-bezier(.2,.9,.2,1), box-shadow .12s ease;
+    box-shadow: 0 8px 18px rgba(16,24,40,0.04);
+    border:1px solid rgba(16,24,40,0.03);
+    touch-action: manipulation;
+  }
+
+  .cell:hover{transform:translateY(-4px) scale(1.02)}
+  .cell:active{transform:scale(.995)}
+  .cell:focus{outline:3px solid rgba(126,225,255,0.28); outline-offset:2px; transform:translateY(-3px) scale(1.01)}
+
+  .cell .mark{
+    transform:scale(0);
+    display:inline-block;
+    transition:transform .22s cubic-bezier(.2,.9,.2,1), opacity .12s;
+    opacity:0;
+  }
+  .cell.filled .mark{transform:scale(1);opacity:1}
+
+  .mark.x{color:var(--x-color); text-shadow: 0 6px 18px rgba(255,107,107,0.12)}
+  .mark.o{color:var(--o-color); text-shadow: 0 6px 18px rgba(107,139,255,0.12)}
+
+  /* winner highlight */
+  .cell.winner{
+    animation:winPop .8s cubic-bezier(.2,.9,.2,1) forwards;
+    background:linear-gradient(90deg, rgba(255,122,162,0.08), rgba(126,225,255,0.08));
+    box-shadow: 0 18px 36px rgba(26,58,90,0.08);
+    transform:translateY(-6px) scale(1.04);
+    border:1px solid rgba(126,225,255,0.14);
+  }
+  @keyframes winPop{
+    0%{transform:scale(1);filter:brightness(1)}
+    50%{transform:scale(1.08);filter:brightness(1.02)}
+    100%{transform:scale(1.04)}
+  }
+
+  /* overlay for svg line */
+  .line-layer{
+    pointer-events:none;
+    position:absolute;inset:12px;border-radius:14px;
+  }
+  .line-layer svg{width:100%;height:100%}
+  .line{stroke:#ffd166; stroke-width:10; stroke-linecap:round; fill:none; stroke-dasharray:1000; stroke-dashoffset:1000; opacity:0.95; filter:drop-shadow(0 6px 12px rgba(255,108,108,0.08))}
+  .line.drawn{animation:drawLine .6s ease forwards}
+  @keyframes drawLine{to{stroke-dashoffset:0}}
+
+  /* status / messages */
+  .status{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+  }
+  .turn{
+    font-weight:700;
+  }
+  .message{color:var(--muted); font-size:14px}
+
+  /* footer controls */
+  .bottom-controls{display:flex;gap:8px;justify-content:center}
+
+  /* small animations for scoreboard and buttons */
+  .score-values > div{
+    transition:transform .18s cubic-bezier(.2,.9,.2,1), opacity .18s;
+  }
+  .score-values.updated > div{transform:translateY(-6px);opacity:0.95}
+
+  /* accessibility helpers */
+  .visually-hidden{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important}
+  }
+
+  /* custom cursor: use asset if available, apply only for pointer devices (not touch) */
+  @media (pointer: fine){
+    body{cursor: url('assets/star.svg') 8 8, auto;}
+  }
+
+</style>
+</head>
+<body>
+  <div class="container">
+    <header class="appbar">
+      <div class="brand" aria-hidden="true">
+        <div class="icon" title="Clickables">🎮</div>
+        <div>
+          <div class="title">Clickables Tic‑Tac‑Toe</div>
+          <div class="subtitle">fast, playful, slightly quirky</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="card layout" role="application" aria-labelledby="gameTitle">
+      <div class="left">
+        <section aria-labelledby="scoreTitle">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <h3 id="scoreTitle" style="margin:0">Scoreboard</h3>
+            <div class="message" style="font-size:13px;color:var(--muted)">Rounds persist while playing</div>
+          </div>
+
+          <div style="margin-top:10px" class="score-grid" aria-hidden="false">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="score-labels">
+                <span>X</span><span>O</span><span>Draws</span>
+              </div>
+              <div class="score-values" id="scoreValues" aria-live="polite" aria-atomic="true">
+                <div id="scoreX">0</div>
+                <div id="scoreO">0</div>
+                <div id="scoreD">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px">
+            <button id="newRoundBtn" class="btn" aria-label="Start a new round">New Round</button>
+            <button id="resetScoreBtn" class="btn ghost" aria-label="Reset scores">Reset Score</button>
+          </div>
+        </section>
+
+        <section style="margin-top:10px" aria-labelledby="playTitle">
+          <h3 id="playTitle" style="margin:0">Play</h3>
+          <div style="margin-top:10px" class="mode-select" role="tablist" aria-label="Choose mode">
+            <button class="chip active" id="modeTwo" role="tab" aria-selected="true">Two Player</button>
+            <button class="chip" id="modeAI" role="tab" aria-selected="false">Computer</button>
+          </div>
+
+          <div id="difficultyWrap" style="margin-top:12px;display:none">
+            <div style="font-weight:700;margin-bottom:6px;color:var(--muted)">Difficulty</div>
+            <div style="display:flex;gap:8px" role="radiogroup" aria-label="Difficulty">
+              <button class="chip" data-diff="easy" role="radio" aria-checked="false">Easy</button>
+              <button class="chip active" data-diff="medium" role="radio" aria-checked="true">Medium</button>
+              <button class="chip" data-diff="hard" role="radio" aria-checked="false">Hard</button>
+            </div>
+            <div style="margin-top:8px;font-size:13px;color:var(--muted)">You play as X. Computer plays O.</div>
+          </div>
+        </section>
+
+        <section style="margin-top:12px">
+          <h3 style="margin:0">Tips</h3>
+          <p class="message" style="margin-top:8px">Use keyboard: arrow keys to navigate, Enter/Space to place. Try Hard mode to see optimal play.</p>
+        </section>
+      </div>
+
+      <div class="right">
+        <div class="status" aria-live="polite" aria-atomic="true">
+          <div class="turn" id="currentTurn">Current turn: <span id="turnMark">X</span></div>
+          <div class="message" id="subMessage">Welcome! Choose a mode and start play.</div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="Tic Tac Toe board">
+            <!-- 9 cells -->
+            <div class="line-layer" id="lineLayer" aria-hidden="true"><svg></svg></div>
+            <button class="cell" data-index="0" role="gridcell" aria-label="Cell 1" tabindex="0"><span class="mark"></span></button>
+            <button class="cell" data-index="1" role="gridcell" aria-label="Cell 2" tabindex="-1"><span class="mark"></span></button>
+            <button class="cell" data-index="2" role="gridcell" aria-label="Cell 3" tabindex="-1"><span class="mark"></span></button>
+            <button class="cell" data-index="3" role="gridcell" aria-label="Cell 4" tabindex="-1"><span class="mark"></span></button>
+            <button class="cell" data-index="4" role="gridcell" aria-label="Cell 5" tabindex="-1"><span class="mark"></span></button>
+            <button class="cell" data-index="5" role="gridcell" aria-label="Cell 6" tabindex="-1"><span class="mark"></span></button>
+            <button class="cell" data-index="6" role="gridcell" aria-label="Cell 7" tabindex="-1"><span class="mark"></span></button>
+            <button class="cell" data-index="7" role="gridcell" aria-label="Cell 8" tabindex="-1"><span class="mark"></span></button>
+            <button class="cell" data-index="8" role="gridcell" aria-label="Cell 9" tabindex="-1"><span class="mark"></span></button>
+          </div>
+        </div>
+
+        <div class="bottom-controls" style="width:100%">
+          <button id="startBtn" class="btn">Start Game</button>
+          <button id="undoBtn" class="btn ghost" disabled>Undo</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+(function(){
+  // DOM
+  const modeTwo = document.getElementById('modeTwo');
+  const modeAI = document.getElementById('modeAI');
+  const difficultyWrap = document.getElementById('difficultyWrap');
+  const diffButtons = Array.from(difficultyWrap.querySelectorAll('.chip'));
+  const startBtn = document.getElementById('startBtn');
+  const newRoundBtn = document.getElementById('newRoundBtn');
+  const resetScoreBtn = document.getElementById('resetScoreBtn');
+  const boardEl = document.getElementById('board');
+  const cells = Array.from(boardEl.querySelectorAll('.cell'));
+  const turnMark = document.getElementById('turnMark');
+  const subMessage = document.getElementById('subMessage');
+  const scoreXEl = document.getElementById('scoreX');
+  const scoreOEl = document.getElementById('scoreO');
+  const scoreDEl = document.getElementById('scoreD');
+  const scoreValues = document.getElementById('scoreValues');
+  const lineLayer = document.getElementById('lineLayer');
+  const undoBtn = document.getElementById('undoBtn');
+
+  // State
+  let mode = 'two'; // 'two' or 'ai'
+  let difficulty = 'medium'; // easy, medium, hard
+  let board = Array(9).fill(null); // 'X' / 'O' / null
+  let current = 'X';
+  let running = false;
+  let scores = {X:0, O:0, D:0};
+  let lastMove = null; // for undo
+  let moveHistory = [];
+  const AI = { player: 'O', human: 'X' };
+  const winCombos = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  // Persistent scores (optional localStorage)
+  try {
+    const s = localStorage.getItem('clickables_ttt_scores');
+    if (s) scores = JSON.parse(s);
+  } catch(e){}
+
+  // Init visuals
+  function renderScores(animated=false){
+    scoreXEl.textContent = scores.X;
+    scoreOEl.textContent = scores.O;
+    scoreDEl.textContent = scores.D;
+    if(animated){
+      scoreValues.classList.add('updated');
+      setTimeout(()=>scoreValues.classList.remove('updated'),260);
+    }
+    try { localStorage.setItem('clickables_ttt_scores', JSON.stringify(scores)); } catch(e){}
+  }
+  renderScores();
+
+  // Mode UI handlers
+  function setMode(m){
+    mode = m;
+    if(mode === 'ai'){
+      modeTwo.classList.remove('active'); modeTwo.setAttribute('aria-selected','false');
+      modeAI.classList.add('active'); modeAI.setAttribute('aria-selected','true');
+      difficultyWrap.style.display = '';
+    } else {
+      modeTwo.classList.add('active'); modeTwo.setAttribute('aria-selected','true');
+      modeAI.classList.remove('active'); modeAI.setAttribute('aria-selected','false');
+      difficultyWrap.style.display = 'none';
+    }
+  }
+  modeTwo.addEventListener('click', ()=> setMode('two'));
+  modeAI.addEventListener('click', ()=> setMode('ai'));
+
+  diffButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      diffButtons.forEach(b=> b.classList.remove('active'));
+      btn.classList.add('active');
+      diffButtons.forEach(b=> b.setAttribute('aria-checked', b.classList.contains('active')));
+      difficulty = btn.dataset.diff;
+    });
+  });
+
+  // Board helpers
+  function setSubMessage(text){
+    subMessage.textContent = text;
+  }
+
+  function clearBoardVisuals(){
+    cells.forEach(c=>{
+      c.classList.remove('filled','winner');
+      c.querySelector('.mark').textContent = '';
+      c.setAttribute('aria-label', `Cell ${Number(c.dataset.index)+1}`);
+      c.removeAttribute('disabled');
+    });
+    lineLayer.querySelector('svg').innerHTML = '';
+  }
+
+  function updateTurnVisual(){
+    turnMark.textContent = current;
+  }
+
+  function startGame(){
+    board.fill(null);
+    current = 'X';
+    running = true;
+    lastMove = null;
+    moveHistory = [];
+    clearBoardVisuals();
+    updateTurnVisual();
+    setSubMessage(mode === 'ai' ? `You're X. Computer is O (${difficulty}).` : 'Two-player: X goes first');
+    undoBtn.disabled = true;
+    startBtn.textContent = 'Restart';
+    // If AI and computer is to start (optional) we'll keep human as X only.
+  }
+
+  // Game end
+  function finishGame(winner, combo){
+    running = false;
+    // highlight
+    if(combo){
+      combo.forEach(i=>{
+        const el = cells[i];
+        el.classList.add('winner');
+      });
+      drawLineBetween(combo[0], combo[2]);
+    }
+    // update scores
+    if(winner === 'draw'){
+      scores.D++;
+      setSubMessage("🤝 It's a draw! Nobody clicked hard enough.");
+    } else {
+      scores[winner]++;
+      const sn = winner === 'X' ? "🎉 X wins! You clicked wisely." : "🎉 O wins! Nice one.";
+      setSubMessage(sn);
+    }
+    renderScores(true);
+  }
+
+  // draw an SVG line from center of cell a to cell b
+  function drawLineBetween(aIdx, bIdx){
+    const svg = lineLayer.querySelector('svg');
+    svg.innerHTML = '';
+    const rectA = cells[aIdx].getBoundingClientRect();
+    const rectB = cells[bIdx].getBoundingClientRect();
+    const containerRect = boardEl.getBoundingClientRect();
+
+    const ax = rectA.left + rectA.width/2 - containerRect.left;
+    const ay = rectA.top + rectA.height/2 - containerRect.top;
+    const bx = rectB.left + rectB.width/2 - containerRect.left;
+    const by = rectB.top + rectB.height/2 - containerRect.top;
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', ax);
+    line.setAttribute('y1', ay);
+    line.setAttribute('x2', bx);
+    line.setAttribute('y2', by);
+    line.setAttribute('class','line');
+    svg.appendChild(line);
+    // force layout then animate
+    requestAnimationFrame(()=> line.classList.add('drawn'));
+  }
+
+  // Check winner
+  function checkWinner(boardState){
+    for(const combo of winCombos){
+      const [a,b,c] = combo;
+      if(boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]){
+        return {winner:boardState[a], combo};
+      }
+    }
+    if(boardState.every(Boolean)) return {winner:'draw', combo:null};
+    return null;
+  }
+
+  // Place mark
+  function placeAt(i){
+    if(!running) return;
+    if(board[i]) return;
+    board[i] = current;
+    moveHistory.push(i);
+    lastMove = i;
+    renderCell(i);
+    undoBtn.disabled = false;
+    const result = checkWinner(board);
+    if(result){
+      finishGame(result.winner, result.combo);
+      return;
+    }
+    // switch
+    current = current === 'X' ? 'O' : 'X';
+    updateTurnVisual();
+    // If AI mode and it's computer's turn, trigger AI move
+    if(mode === 'ai' && current === AI.player && running){
+      // small thoughtful pause but not too slow
+      const delay = (difficulty === 'hard') ? 220 : 140;
+      setTimeout(()=> aiPlay(), delay);
+    }
+  }
+
+  function renderCell(i){
+    const el = cells[i];
+    el.classList.add('filled');
+    const markEl = el.querySelector('.mark');
+    markEl.textContent = board[i];
+    markEl.className = 'mark ' + (board[i]==='X' ? 'x' : 'o');
+    el.setAttribute('aria-label', `Cell ${i+1}, ${board[i]}`);
+    el.setAttribute('disabled','true');
+  }
+
+  // Undo (simple single-step undo)
+  undoBtn.addEventListener('click', ()=>{
+    if(!moveHistory.length || !running) return;
+    // Undo last move
+    const last = moveHistory.pop();
+    board[last] = null;
+    const el = cells[last];
+    el.classList.remove('filled','winner');
+    el.querySelector('.mark').textContent = '';
+    el.removeAttribute('disabled');
+    // revert turn
+    current = current === 'X' ? 'O' : 'X';
+    updateTurnVisual();
+    setSubMessage('Undo applied');
+    undoBtn.disabled = moveHistory.length === 0;
+    lineLayer.querySelector('svg').innerHTML = '';
+  });
+
+  // New round / Reset scores
+  newRoundBtn.addEventListener('click', ()=>{
+    startGame();
+  });
+  resetScoreBtn.addEventListener('click', ()=>{
+    scores = {X:0,O:0,D:0};
+    renderScores(true);
+    setSubMessage('Scores reset. New slate!');
+  });
+
+  // Start button
+  startBtn.addEventListener('click', ()=>{
+    startGame();
+  });
+
+  // Cell events
+  cells.forEach((cell, idx)=>{
+    cell.addEventListener('click', ()=>{
+      placeAt(idx);
+    });
+    // keyboard support for each cell
+    cell.addEventListener('keydown', (e)=>{
+      const key = e.key;
+      if(key === 'Enter' || key === ' '){
+        e.preventDefault();
+        placeAt(idx);
+        return;
+      }
+      // arrow navigation
+      const index = idx;
+      let next = null;
+      if(key === 'ArrowRight') next = (index%3 === 2) ? index-2 : index+1;
+      if(key === 'ArrowLeft') next = (index%3 === 0) ? index+2 : index-1;
+      if(key === 'ArrowDown') next = (index+3)%9;
+      if(key === 'ArrowUp') next = (index+6)%9;
+      if(next !== null){
+        e.preventDefault();
+        cells[next].focus();
+      }
+    });
+  });
+
+  // AI behaviors
+  function aiPlay(){
+    if(!running) return;
+    let move;
+    if(difficulty === 'easy'){
+      move = aiRandomMove();
+    } else if (difficulty === 'medium'){
+      // decide: 65% smart, 35% random
+      if(Math.random() < 0.65) move = aiBestMove();
+      else move = aiRandomMove();
+    } else {
+      move = aiBestMove(); // hard
+    }
+    if(typeof move === 'number'){
+      placeAt(move);
+    }
+  }
+
+  function aiRandomMove(){
+    const empties = board.map((v,i)=> v?null:i).filter(Boolean);
+    if(!empties.length) return null;
+    return empties[Math.floor(Math.random()*empties.length)];
+  }
+
+  // Minimax - Hard AI
+  function aiBestMove(){
+    // For Hard, use minimax to pick the optimal move for AI.player
+    const human = AI.human;
+    const ai = AI.player;
+
+    function minimax(newBoard, player){
+      const res = checkWinner(newBoard);
+      if(res){
+        if(res.winner === ai) return {score: 10};
+        if(res.winner === human) return {score: -10};
+        if(res.winner === 'draw') return {score: 0};
+      }
+
+      const avail = newBoard.reduce((acc, val, idx)=> val?acc:acc.concat(idx), []);
+      const moves = [];
+
+      for(const i of avail){
+        const move = {};
+        move.index = i;
+        newBoard[i] = player;
+
+        if(player === ai){
+          const result = minimax(newBoard, human);
+          move.score = result.score;
+        } else {
+          const result = minimax(newBoard, ai);
+          move.score = result.score;
+        }
+        newBoard[i] = null;
+        moves.push(move);
+      }
+
+      // choose best move
+      let bestMove;
+      if(player === ai){
+        let bestScore = -Infinity;
+        for(const m of moves){
+          if(m.score > bestScore){ bestScore = m.score; bestMove = m; }
+        }
+      } else {
+        let bestScore = Infinity;
+        for(const m of moves){
+          if(m.score < bestScore){ bestScore = m.score; bestMove = m; }
+        }
+      }
+      return bestMove;
+    }
+
+    const boardCopy = board.slice();
+    const choice = minimax(boardCopy, ai);
+    return choice ? choice.index : aiRandomMove();
+  }
+
+  // Clickables personality: small playful message when game ends or welcome
+  function welcome(){
+    setSubMessage('Welcome! Choose a mode and press Start. May the best click win.');
+  }
+  welcome();
+
+  // Mode toggling via accessibility-friendly click on chips (already wired above)
+
+  // Save mode/difficulty visible state (makes sense across rounds)
+  // initialize difficulty active state
+  diffButtons.forEach(b=>{
+    if(b.dataset.diff === difficulty){
+      b.classList.add('active'); b.setAttribute('aria-checked','true');
+    } else { b.setAttribute('aria-checked','false'); }
+  });
+
+  // Focus first cell on load for keyboard users
+  window.addEventListener('load', ()=>{
+    cells[0].tabIndex = 0;
+    cells[0].focus();
+  });
+
+  // Prevent accidental selection on double tap for mobile
+  boardEl.addEventListener('touchstart', ()=>{}, {passive:true});
+
+  // Save winner text variations
+  // (Already included in finishGame function; extra flavor)
+  // Small accessible announcements
+  const liveRegion = document.createElement('div');
+  liveRegion.className = 'visually-hidden';
+  liveRegion.setAttribute('aria-live','polite');
+  document.body.appendChild(liveRegion);
+
+  // Observe subMessage changes and mirror to liveRegion
+  const obs = new MutationObserver(()=> liveRegion.textContent = subMessage.textContent);
+  obs.observe(subMessage, {childList:true, characterData:true, subtree:true});
+
+  // Prevent interaction when not running
+  boardEl.addEventListener('click', (e)=>{
+    if(!running){ /* allow clicks but ignore */ }
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'r' && (e.ctrlKey || e.metaKey) ){ e.preventDefault(); startGame(); }
+  });
+
+  // Expose small UI helpers
+  // ensure accessible disabling via attribute on cells
+  // Keep score visible for screen readers
+  scoreValues.setAttribute('role','status');
+
+  // Initialize UI
+  setMode('two');
+
+  // small: allow clicking chips by keyboard
+  Array.from(document.querySelectorAll('.chip')).forEach(chip=>{
+    chip.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); chip.click(); }
+    });
+  });
+
+  // ensure New Round starts the board if not running
+  startBtn.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') startBtn.click(); });
+
+  // Clicking on cells should only be active during running; to make flow clearer, start game when first click while not running
+  cells.forEach((cell, idx)=>{
+    cell.addEventListener('click', ()=>{
+      if(!running){
+        startGame();
+      }
+    });
+  });
+
+  // Keep focus management tidy: only one cell tabindex 0 at a time
+  cells.forEach((c, i)=>{
+    c.addEventListener('focus', ()=> {
+      cells.forEach((x)=> x.tabIndex = -1);
+      c.tabIndex = 0;
+    });
+  });
+
+  // handle window resize to re-draw line if necessary
+  window.addEventListener('resize', ()=> {
+    // if winner present, find winning combo and redraw
+    const combo = [];
+    cells.forEach((c,i)=> { if(c.classList.contains('winner')) combo.push(i); });
+    if(combo.length === 3){
+      drawLineBetween(combo[0], combo[2]);
+    } else {
+      lineLayer.querySelector('svg').innerHTML = '';
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
