@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Click-O-Business — Build it. Grow it. Don't go broke.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
+<style>
+/* ============================== THEME ============================== */
+:root{
+  --bg:#FBF7EF; --bg2:#F4EEDF;
+  --ink:#2A2A33; --ink-soft:#5C5C66; --ink-faint:#9A9AA3;
+  --line:#E6DECB; --line2:#D8CDB4;
+  --card:#FFFFFF; --card2:#FFFCF5;
+  --brand:#F2A93B; --brand2:#E08A2B; --brand-ink:#5A3A0C;
+  --shadow:0 6px 18px rgba(90,58,12,.10),0 2px 6px rgba(90,58,12,.06);
+  --shadow-sm:0 2px 6px rgba(90,58,12,.08);
+  --radius:16px; --radius-sm:10px;
+  --font-body:"Baloo 2","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --font-head:"Baloo 2","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+
+  --c-food:#F47A6B; --c-food-bg:#FDEAE6;
+  --c-travel:#4FA8C9; --c-travel-bg:#E4F2F8;
+  --c-tech:#7B61D9; --c-tech-bg:#ECE6F8;
+  --c-culture:#D98A3D; --c-culture-bg:#FAEEDD;
+  --c-ent:#3DA97A; --c-ent-bg:#E2F3EB;
+  --c-retail:#C25B7B; --c-retail-bg:#F8E6EC;
+}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:400 800;src:local("Baloo 2"),local("Trebuchet MS");}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #FFFDF6 0, transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, #FBE9C8 0, transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  min-height:100vh;
+  line-height:1.5;
+}
+@media (pointer:fine){ body{cursor:url('assets/star.svg') 4 4, auto;} }
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:2px;border-radius:8px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.2;margin:0}
+hr{border:none;border-top:1px dashed var(--line2);margin:10px 0}
+
+/* ============================== SCREENS ============================== */
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+
+/* ============================== SETUP ============================== */
+#setupScreen.active{display:flex;align-items:center;justify-content:center;padding:24px}
+.setup-card{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  box-shadow:var(--shadow);padding:34px 30px;max-width:560px;width:100%;
+  text-align:center;animation:pop .35s ease;
+}
+.brand-mark{font-size:46px;line-height:1}
+.setup-title{font-size:34px;font-weight:800;margin:8px 0 2px;letter-spacing:-.5px}
+.setup-sub{color:var(--ink-soft);font-weight:600;margin-bottom:18px}
+.count-row{display:flex;gap:10px;justify-content:center;margin:14px 0 18px;flex-wrap:wrap}
+.count-btn{
+  width:64px;height:64px;border-radius:16px;background:var(--card2);
+  border:2px solid var(--line);font-size:24px;font-weight:800;color:var(--ink);
+  transition:transform .15s, background .15s, border-color .15s, box-shadow .15s;
+}
+.count-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.count-btn.active{background:var(--brand);border-color:var(--brand2);color:#fff;box-shadow:var(--shadow-sm)}
+.player-inputs{display:grid;gap:10px;margin:16px 0 8px;text-align:left}
+.player-row{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.player-row .tok{font-size:22px;width:28px;text-align:center}
+.player-row input{
+  flex:1;border:none;background:transparent;font-family:inherit;font-size:16px;
+  font-weight:600;color:var(--ink);padding:6px 4px;outline:none;
+}
+.player-row input::placeholder{color:var(--ink-faint)}
+.btn-primary{
+  background:linear-gradient(180deg,var(--brand),var(--brand2));color:#fff;
+  font-weight:800;font-size:18px;padding:13px 26px;border-radius:14px;
+  box-shadow:var(--shadow-sm);transition:transform .12s, box-shadow .12s, filter .12s;
+}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.04)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{
+  background:var(--card2);border:1.5px solid var(--line2);color:var(--ink);
+  font-weight:700;padding:10px 18px;border-radius:12px;transition:background .12s,border-color .12s,transform .12s;
+}
+.btn-ghost:hover:not(:disabled){background:#fff;border-color:var(--brand);transform:translateY(-1px)}
+.setup-actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.htp-section{margin:14px 0;padding:14px 16px;background:rgba(0,0,0,.03);border-radius:12px;border:1px solid rgba(0,0,0,.06)}
+.htp-section h3{font-size:16px;font-weight:800;margin:0 0 6px}
+.htp-section p,.htp-section ul{font-size:13.5px;line-height:1.55;margin:0;color:var(--ink-soft)}
+.htp-section ul{padding-left:18px}
+.htp-section li{margin:3px 0}
+.continue-banner{
+  background:#FFF6E0;border:1px solid var(--brand);color:var(--brand-ink);
+  border-radius:14px;padding:12px 14px;margin-bottom:14px;font-weight:700;
+  display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+}
+.ee-float{position:fixed;font-size:20px;opacity:.25;pointer-events:none;user-select:none;z-index:0}
+
+/* ============================== GAME LAYOUT ============================== */
+.topbar{
+  display:flex;align-items:center;gap:12px;justify-content:space-between;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow-sm);padding:10px 14px;margin-bottom:14px;flex-wrap:wrap;
+}
+.topbar h1{font-size:20px;font-weight:800}
+.topbar .sub{font-size:12px;color:var(--ink-soft);font-weight:600}
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.icon-btn{
+  background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:7px 12px;font-weight:700;font-size:13px;color:var(--ink-soft);
+  transition:background .12s,transform .12s,color .12s;
+}
+.icon-btn:hover{background:#fff;color:var(--ink);transform:translateY(-1px)}
+
+.game-grid{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start}
+.board-col{display:flex;flex-direction:column;gap:14px}
+.side-col{display:flex;flex-direction:column;gap:14px}
+
+/* ============================== BOARD ============================== */
+.board-wrap{
+  background:linear-gradient(180deg,#FFFEF8,#F8F1E0);
+  border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+  padding:12px;position:relative;
+}
+.board{
+  display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr);
+  gap:6px;aspect-ratio:8/5;width:100%;
+}
+.space{
+  position:relative;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:6px 6px 4px;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;gap:2px;
+  transition:transform .15s, box-shadow .15s, border-color .15s;
+}
+.space:hover{transform:translateY(-1px)}
+.space .sname{font-size:10px;font-weight:800;line-height:1.1;letter-spacing:.2px}
+.space .scat{font-size:8px;font-weight:700;opacity:.85;letter-spacing:.4px;text-transform:uppercase}
+.space .scost{font-size:9px;font-weight:700;color:var(--ink-soft)}
+.space .sicon{font-size:16px;line-height:1}
+.space .scolor{height:5px;border-radius:4px;margin-bottom:3px}
+.space .stokens{position:absolute;right:3px;bottom:3px;display:flex;gap:1px;font-size:11px;line-height:1}
+.space .slevel{position:absolute;left:3px;bottom:3px;display:flex;gap:1px}
+.space .slevel i{width:5px;height:5px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 1px var(--brand2)}
+.space.special{background:linear-gradient(180deg,#FFF7E2,#FBE8C2);border-color:var(--brand)}
+.space.special .sicon{font-size:18px}
+.space.active{
+  border-color:var(--brand2);box-shadow:0 0 0 3px rgba(224,138,43,.35),var(--shadow-sm);
+  transform:translateY(-1px);z-index:2;
+}
+.space.owned-flash{animation:flash .5s ease}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(63,169,122,0)}50%{box-shadow:0 0 0 4px rgba(63,169,122,.5)}}
+
+/* category colors */
+.cat-food .scolor{background:var(--c-food)}.cat-food{--tc:var(--c-food)}
+.cat-travel .scolor{background:var(--c-travel)}.cat-travel{--tc:var(--c-travel)}
+.cat-tech .scolor{background:var(--c-tech)}.cat-tech{--tc:var(--c-tech)}
+.cat-culture .scolor{background:var(--c-culture)}.cat-culture{--tc:var(--c-culture)}
+.cat-ent .scolor{background:var(--c-ent)}.cat-ent{--tc:var(--c-ent)}
+.cat-retail .scolor{background:var(--c-retail)}.cat-retail{--tc:var(--c-retail)}
+
+/* ============================== PANELS ============================== */
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow-sm);padding:14px;
+}
+.panel h3{font-size:15px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.turn-panel .who{font-size:20px;font-weight:800}
+.turn-panel .who .tok{font-size:22px}
+.turn-panel .money{font-size:26px;font-weight:800;color:var(--brand2);margin:2px 0 8px}
+.turn-panel .round{font-size:12px;color:var(--ink-soft);font-weight:700;margin-bottom:8px}
+.roll-btn{
+  width:100%;background:linear-gradient(180deg,var(--brand),var(--brand2));color:#fff;
+  font-weight:800;font-size:20px;padding:14px;border-radius:14px;box-shadow:var(--shadow-sm);
+  transition:transform .12s, filter .12s;letter-spacing:.5px;
+}
+.roll-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.04)}
+.roll-btn:active{transform:translateY(0)}
+.end-turn-btn{
+  width:100%;background:var(--card2);border:1.5px solid var(--line2);color:var(--ink);
+  font-weight:700;padding:10px;border-radius:12px;margin-top:8px;transition:background .12s,transform .12s;
+}
+.end-turn-btn:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
+
+.dice-area{display:flex;gap:10px;align-items:center;justify-content:center;margin:10px 0;min-height:64px}
+.die{
+  width:56px;height:56px;border-radius:12px;background:#fff;border:2px solid var(--line2);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  padding:8px;gap:2px;box-shadow:var(--shadow-sm);
+}
+.die.rolling{animation:shake .12s infinite}
+@keyframes shake{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-12deg) translateY(-3px)}75%{transform:rotate(12deg) translateY(3px)}}
+.die .pip{background:var(--ink);border-radius:50%;align-self:center;justify-self:center;width:8px;height:8px}
+.die .pip.hide{background:transparent}
+.roll-msg{font-size:14px;font-weight:700;color:var(--ink-soft);min-height:18px;text-align:center}
+
+.players-mini{display:grid;gap:6px}
+.player-chip{
+  display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);
+  border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;
+}
+.player-chip .tok{font-size:16px}
+.player-chip .pm{margin-left:auto;color:var(--brand2)}
+.player-chip.current{border-color:var(--brand2);background:#FFF6E0}
+.player-chip.elim{opacity:.5;text-decoration:line-through}
+
+.info-panel .biz-title{font-size:17px;font-weight:800}
+.info-panel .biz-sub{font-size:12px;color:var(--ink-soft);font-weight:700;margin-bottom:8px}
+.info-panel .row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;font-weight:600}
+.info-panel .row span:last-child{font-weight:800}
+.info-actions{display:grid;gap:8px;margin-top:10px}
+
+/* ============================== LOG ============================== */
+.log-panel{max-height:230px;overflow-y:auto}
+.log-panel h3{position:sticky;top:0;background:var(--card);margin:-14px -14px 8px;padding:14px;z-index:1}
+.log-line{font-size:12px;padding:5px 8px;border-radius:8px;background:var(--card2);margin-bottom:4px;font-weight:600;animation:slidein .2s ease}
+.log-line .lt{font-weight:800;color:var(--brand2)}
+@keyframes slidein{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* ============================== MARKET ============================== */
+.market-panel{background:linear-gradient(180deg,#FFF6E0,#FBE8C2);border-color:var(--brand)}
+.market-panel .mtag{font-size:11px;font-weight:800;color:var(--brand-ink);letter-spacing:.5px}
+.market-panel .mname{font-size:15px;font-weight:800;margin:2px 0}
+.market-panel .mdesc{font-size:12px;color:var(--brand-ink);font-weight:600}
+
+/* ============================== MODALS ============================== */
+.modal-back{
+  position:fixed;inset:0;background:rgba(42,42,51,.45);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+}
+.modal-back.show{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);padding:22px;max-width:440px;width:100%;animation:pop .3s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.modal h3{font-size:20px;font-weight:800;margin-bottom:6px}
+.modal .sub{font-size:13px;color:var(--ink-soft);font-weight:600;margin-bottom:12px}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.modal .actions button{padding:10px 18px;border-radius:12px;font-weight:700}
+.modal .buy-price{font-size:28px;font-weight:800;color:var(--brand2);margin:6px 0}
+.modal .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px;font-weight:600;margin:8px 0}
+.modal .info-grid span:last-child{font-weight:800;text-align:right}
+.lvl-row{display:flex;gap:8px;margin:10px 0}
+.lvl-card{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.lvl-card .ln{font-size:11px;font-weight:800;color:var(--ink-soft)}
+.lvl-card .lv{font-size:18px;font-weight:800}
+.lvl-card.active{border-color:var(--brand2);background:#FFF6E0}
+
+/* event card */
+.event-card{
+  background:linear-gradient(160deg,#FFF6E0,#F8DAA0);border:2px solid var(--brand);
+  border-radius:18px;padding:20px;text-align:center;animation:pop .3s ease;
+}
+.event-card .etag{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--brand-ink)}
+.event-card .etitle{font-size:22px;font-weight:800;margin:4px 0;color:var(--brand-ink)}
+.event-card .eicon{font-size:42px;margin:6px 0}
+.event-card .edesc{font-size:14px;font-weight:600;color:var(--brand-ink);margin-bottom:8px}
+
+/* trade */
+.trade-col{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.trade-col h4{font-size:14px;font-weight:800;margin-bottom:8px}
+.trade-list{display:grid;gap:6px;margin-bottom:8px}
+.trade-item{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;font-weight:600}
+.trade-item input[type=checkbox]{accent-color:var(--brand2)}
+.trade-item.sel{border-color:var(--brand2);background:#FFF6E0}
+.trade-amt{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-family:inherit;font-weight:700;font-size:14px}
+
+/* results */
+.results-card{max-width:560px;text-align:center}
+.champion{font-size:60px}
+.results-card .ctitle{font-size:30px;font-weight:800;color:var(--brand2);margin:4px 0}
+.results-card .csub{font-size:15px;font-weight:700;color:var(--ink-soft);margin-bottom:14px}
+.rank-row{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;text-align:left}
+.rank-row .pos{font-size:20px;font-weight:800;width:28px;text-align:center}
+.rank-row .tok{font-size:20px}
+.rank-row .nm{font-weight:800}
+.rank-row .val{margin-left:auto;font-weight:800;color:var(--brand2)}
+.rank-row.gold{background:linear-gradient(90deg,#FFF6E0,#FBE8C2);border-color:var(--brand)}
+
+/* ============================== ANIMATIONS ============================== */
+@keyframes coin{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+.coin-fly{position:fixed;font-size:22px;pointer-events:none;z-index:60;animation:coin 1s ease forwards}
+@keyframes tokenhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hop{animation:tokenhop .25s ease}
+@keyframes moneyup{0%{transform:scale(1)}50%{transform:scale(1.18);color:#3DA97A}100%{transform:scale(1)}}
+.money-up{animation:moneyup .5s ease}
+@keyframes moneydown{0%{transform:scale(1)}50%{transform:scale(1.12);color:#D04848}100%{transform:scale(1)}}
+.money-down{animation:moneydown .5s ease}
+
+/* ============================== RESPONSIVE ============================== */
+@media (max-width:920px){
+  .game-grid{grid-template-columns:1fr}
+  .side-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+}
+@media (max-width:640px){
+  .side-col{grid-template-columns:1fr}
+  .board{gap:4px}
+  .space{padding:4px 3px 2px}
+  .space .sname{font-size:8px}
+  .space .scat{display:none}
+  .space .scost{font-size:8px}
+  .space .sicon{font-size:13px}
+  .space .scolor{height:3px;margin-bottom:2px}
+  .space .stokens{font-size:9px}
+  .setup-title{font-size:26px}
+  .topbar h1{font-size:16px}
+  .wrap{padding:14px 10px 50px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+
+<!-- ============================== SETUP SCREEN ============================== -->
+<section id="setupScreen" class="screen active">
+  <div class="setup-card">
+    <div class="brand-mark">🏢</div>
+    <h1 class="setup-title">Click-O-Business</h1>
+    <p class="setup-sub">Build it. Grow it. Don't go broke.</p>
+
+    <div id="continueSlot"></div>
+
+    <h3 style="font-size:14px;color:var(--ink-soft);font-weight:800;margin-top:6px">Number of Players</h3>
+    <div class="count-row" id="countRow" role="group" aria-label="Number of players">
+      <button class="count-btn" data-n="2" type="button">2</button>
+      <button class="count-btn active" data-n="3" type="button">3</button>
+      <button class="count-btn" data-n="4" type="button">4</button>
+    </div>
+
+    <div class="player-inputs" id="playerInputs"></div>
+
+    <div class="setup-actions">
+      <button class="btn-primary" id="startBtn" type="button">Start Game</button>
+      <button class="btn-ghost" id="howToBtn" type="button">How to Play</button>
+    </div>
+
+    <p style="font-size:11px;color:var(--ink-faint);margin-top:16px;font-weight:600">
+      A Clickables original · India-inspired business strategy · No real companies depicted
+    </p>
+  </div>
+</section>
+
+<!-- ============================== HOW TO PLAY SCREEN ============================== -->
+<section id="howToScreen" class="screen">
+  <div class="setup-card" style="max-width:680px;text-align:left">
+    <div class="brand-mark">📖</div>
+    <h1 class="setup-title" style="text-align:center">How to Play</h1>
+    <p class="setup-sub" style="text-align:center">Learn the basics before you build your empire.</p>
+
+    <div class="htp-section">
+      <h3>🎯 Goal</h3>
+      <p>Be the last player standing — or the richest after 20 rounds. Everyone starts with ₹1,500. Go broke and you're out.</p>
+    </div>
+
+    <div class="htp-section">
+      <h3>🎲 Your Turn</h3>
+      <p>Click <b>Roll</b> to roll two dice and move that many spaces around the board. Then click <b>End Turn</b> to pass to the next player.</p>
+    </div>
+
+    <div class="htp-section">
+      <h3>🏢 Buying Businesses</h3>
+      <p>Land on an unowned business and you can buy it for its listed price. When opponents land on your business, they pay you rent. The more you own, the more you earn.</p>
+    </div>
+
+    <div class="htp-section">
+      <h3>⬆ Upgrading</h3>
+      <p>Each business can be upgraded up to level 3. Higher levels mean higher rent when others land there. Open the <b>Manage</b> panel to upgrade or sell businesses you own.</p>
+    </div>
+
+    <div class="htp-section">
+      <h3>🤝 Trading</h3>
+      <p>Use the <b>Trade</b> button to offer deals to other players — swap businesses, or buy them out with cash.</p>
+    </div>
+
+    <div class="htp-section">
+      <h3>⚡ Special Spaces</h3>
+      <ul>
+        <li><b>Startup</b> — Collect ₹200 every time you pass it.</li>
+        <li><b>Business News</b> — A random event helps or hurts you.</li>
+        <li><b>Market Square</b> — Changes the market for the round, boosting or cutting business income.</li>
+        <li><b>Tax Office / Compliance</b> — Pay a tax penalty.</li>
+        <li><b>Festival</b> — A random event pays out a bonus.</li>
+        <li><b>Lucky Break</b> — Collect a cash bonus.</li>
+        <li><b>Express Junction</b> — Travel across the board to the other express stop.</li>
+      </ul>
+    </div>
+
+    <div class="htp-section">
+      <h3>💾 Saving</h3>
+      <p>Click <b>Save</b> at any time to store your game. You can continue from the main menu next time.</p>
+    </div>
+
+    <div class="setup-actions">
+      <button class="btn-primary" id="htpBackBtn" type="button">Back to Menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== GAME SCREEN ============================== -->
+<section id="gameScreen" class="screen">
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>🏢 Click-O-Business</h1>
+        <div class="sub">Build it. Grow it. Don't go broke.</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="tradeBtn" type="button">🤝 Trade</button>
+        <button class="icon-btn" id="manageBtn" type="button">🧰 Manage</button>
+        <button class="icon-btn" id="saveBtn" type="button">💾 Save</button>
+        <button class="icon-btn" id="menuBtn" type="button">⬅ Menu</button>
+      </div>
+    </div>
+
+    <div class="game-grid">
+      <div class="board-col">
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="Game board"></div>
+        </div>
+      </div>
+
+      <div class="side-col">
+        <div class="panel turn-panel" id="turnPanel">
+          <div class="round" id="roundLabel">Round 1 / 20</div>
+          <div class="who" id="whoLabel"><span class="tok">🛺</span> Player 1</div>
+          <div class="money" id="moneyLabel">₹1,500</div>
+          <div class="dice-area" id="diceArea"></div>
+          <div class="roll-msg" id="rollMsg">Click Roll to begin your turn</div>
+          <button class="roll-btn" id="rollBtn" type="button">ROLL 🎲</button>
+          <button class="end-turn-btn" id="endTurnBtn" type="button" disabled>End Turn</button>
+        </div>
+
+        <div class="panel">
+          <h3>👥 Players</h3>
+          <div class="players-mini" id="playersMini"></div>
+        </div>
+
+        <div class="panel market-panel" id="marketPanel">
+          <div class="mtag">📈 MARKET</div>
+          <div class="mname" id="marketName">Stable Market</div>
+          <div class="mdesc" id="marketDesc">No special effects this round.</div>
+        </div>
+
+        <div class="panel info-panel" id="infoPanel">
+          <h3>📍 Space</h3>
+          <div class="biz-title" id="infoTitle">Click a space</div>
+          <div class="biz-sub" id="infoSub">to see details</div>
+          <div id="infoBody"></div>
+          <div class="info-actions" id="infoActions"></div>
+        </div>
+
+        <div class="panel log-panel" id="logPanel">
+          <h3>📜 Activity Log</h3>
+          <div id="logList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== MODAL HOST ============================== -->
+<div class="modal-back" id="modalBack" aria-hidden="true">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   CLICK-O-BUSINESS — a Clickables original
+   Single-file vanilla JS board game. No frameworks, no backend.
+   ===================================================================== */
+
+/* ----------------------------- DATA ----------------------------- */
+const TOKENS = [
+  {id:"auto",   icon:"🛺", name:"Auto"},
+  {id:"mango",  icon:"🥭", name:"Mango"},
+  {id:"kite",   icon:"🪁", name:"Kite"},
+  {id:"chai",   icon:"☕", name:"Chai"},
+  {id:"cycle",  icon:"🚲", name:"Bicycle"},
+  {id:"rocket", icon:"🚀", name:"Rocket"},
+];
+
+const CATS = {
+  food:    {label:"FOOD",          color:"var(--c-food)",   bg:"var(--c-food-bg)",   icon:"🍽️"},
+  travel:  {label:"TRAVEL",        color:"var(--c-travel)", bg:"var(--c-travel-bg)", icon:"🧭"},
+  tech:    {label:"TECHNOLOGY",    color:"var(--c-tech)",   bg:"var(--c-tech-bg)",   icon:"💻"},
+  culture: {label:"CULTURE",       color:"var(--c-culture)",bg:"var(--c-culture-bg)",icon:"🎭"},
+  ent:     {label:"ENTERTAINMENT", color:"var(--c-ent)",    bg:"var(--c-ent-bg)",    icon:"🎮"},
+  retail:  {label:"RETAIL",        color:"var(--c-retail)", bg:"var(--c-retail-bg)", icon:"🛍️"},
+};
+
+// 26 businesses across 6 categories and 14 cities.
+const BIZ = [
+  {name:"Chai Corner",   cat:"food",    city:"Mumbai",     price:200, base:40},
+  {name:"Dosa Depot",    cat:"food",    city:"Chennai",    price:220, base:44},
+  {name:"Spice Street",  cat:"food",    city:"Delhi",      price:260, base:52},
+  {name:"Mango Junction",cat:"food",    city:"Lucknow",    price:180, base:36},
+  {name:"Samosa Stand",  cat:"food",    city:"Jaipur",     price:160, base:32},
+
+  {name:"Auto Avenue",   cat:"travel",  city:"Delhi",      price:240, base:48},
+  {name:"Express Route", cat:"travel",  city:"Pune",       price:300, base:60},
+  {name:"Coastal Cab",   cat:"travel",  city:"Goa",         price:280, base:56},
+  {name:"Metro Move",    cat:"travel",  city:"Kolkata",    price:320, base:64},
+
+  {name:"Pixel Plaza",   cat:"tech",    city:"Bengaluru",  price:360, base:72},
+  {name:"Code Café",      cat:"tech",    city:"Hyderabad",  price:340, base:68},
+  {name:"Tech Town",      cat:"tech",    city:"Chennai",    price:380, base:76},
+  {name:"Byte Bazaar",   cat:"tech",    city:"Pune",       price:300, base:60},
+
+  {name:"Craft Bazaar",   cat:"culture", city:"Jaipur",     price:220, base:44},
+  {name:"Heritage House", cat:"culture", city:"Vadodara",   price:240, base:48},
+  {name:"Festival Works",cat:"culture", city:"Kochi",      price:200, base:40},
+  {name:"Rangoli Studio",cat:"culture", city:"Lucknow",     price:180, base:36},
+
+  {name:"Cinema Square", cat:"ent",      city:"Mumbai",     price:340, base:68},
+  {name:"Game Galaxy",   cat:"ent",      city:"Bengaluru",  price:360, base:72},
+  {name:"Music Market",  cat:"ent",      city:"Kolkata",    price:300, base:60},
+  {name:"Fun Factory",   cat:"ent",      city:"Surat",      price:260, base:52},
+
+  {name:"Silk Square",   cat:"retail",  city:"Kochi",       price:240, base:48},
+  {name:"Bangle Bazaar", cat:"retail",  city:"Hyderabad",   price:220, base:44},
+  {name:"Textile Town",  cat:"retail",  city:"Surat",       price:280, base:56},
+  {name:"Spice Market",  cat:"retail",  city:"Vadodara",    price:200, base:40},
+  {name:"Jewel Junction",cat:"retail",  city:"Jaipur",      price:320, base:64},
+];
+
+// Board: 40 spaces. 26 businesses interleaved with specials.
+// Index 0 = STARTUP. Travel spaces at 10 and 30 (swap positions).
+const SPECIALS = {
+  0:  {type:"startup", name:"Startup",       icon:"🚀"},
+  5:  {type:"news",    name:"Business News", icon:"📰"},
+  10: {type:"travel",  name:"Express Junction", icon:"🚉", target:30},
+  13: {type:"market",  name:"Market Square", icon:"📈"},
+  15: {type:"tax",      name:"Tax Office",   icon:"🧾", amount:75},
+  18: {type:"festival", name:"Festival",     icon:"🎆"},
+  20: {type:"rest",    name:"Rest Stop",     icon:"🌴"},
+  23: {type:"news",    name:"Business News", icon:"📰"},
+  25: {type:"bonus",   name:"Lucky Break",   icon:"🎁"},
+  28: {type:"tax",      name:"Compliance",   icon:"🧾", amount:100},
+  30: {type:"travel",  name:"Coastal Express", icon:"🚉", target:10},
+  33: {type:"news",    name:"Business News", icon:"📰"},
+  35: {type:"market",  name:"Market Square", icon:"📈"},
+  38: {type:"festival",name:"Festival",     icon:"🎆"},
+};
+// Business slot order (indices not in SPECIALS), 26 items:
+const BIZ_SLOTS = [1,2,3,4,6,7,8,9,11,12,14,16,17,19,21,22,24,26,27,29,31,32,34,36,37,39];
+
+const EVENTS = [
+  {tag:"FESTIVAL RUSH",   icon:"🎆", desc:"Customers are everywhere!",          effect:{kind:"gain", amount:120}},
+  {tag:"MONSOON MAYHEM",  icon:"🌧️", desc:"Heavy rain slows business.",         effect:{kind:"lose", amount:80}},
+  {tag:"CRICKET FEVER",   icon:"🏏", desc:"Everyone is distracted by the match.",effect:{kind:"lose", amount:60}},
+  {tag:"TOURIST BOOM",    icon:"📸", desc:"Visitors flood the city!",          effect:{kind:"gain", amount:150}},
+  {tag:"TRAFFIC JAM",     icon:"🚦", desc:"Getting anywhere takes forever.",   effect:{kind:"move", amount:-3}},
+  {tag:"VIRAL HIT",       icon:"🔥", desc:"A marketing video goes viral!",     effect:{kind:"gain", amount:100}},
+  {tag:"POWER CUT",       icon:"💡", desc:"Outages hit your shops hard.",      effect:{kind:"lose", amount:90}},
+  {tag:"INVESTOR CALL",   icon:"🤝", desc:"An angel investor loves your work.",effect:{kind:"gain", amount:200}},
+  {tag:"SUPPLY DELAY",    icon:"📦", desc:"Shipments are late this week.",     effect:{kind:"lose", amount:70}},
+  {tag:"FESTIVE BONUS",   icon:"🪔", desc:"Holiday sales shine!",              effect:{kind:"gain", amount:130}},
+  {tag:"STRIKE NOTICE",  icon:"📢", desc:"A bandh disrupts trade.",            effect:{kind:"lose", amount:110}},
+  {tag:"STARTUP AWARD",   icon:"🏆", desc:"You win a business award!",         effect:{kind:"gain", amount:160}},
+  {tag:"ROAD TRIP",       icon:"🛣️", desc:"A shortcut speeds you along.",      effect:{kind:"move", amount:3}},
+  {tag:"LOAN REMINDER",  icon:"🏦", desc:"A small repayment comes due.",      effect:{kind:"lose", amount:85}},
+  {tag:"POP-UP SUCCESS",  icon:"🎪", desc:"Your pop-up shop is a hit!",        effect:{kind:"gain", amount:90}},
+  {tag:"HEATWAVE",        icon:"☀️", desc:"Cooling costs spike.",               effect:{kind:"lose", amount:75}},
+  {tag:"BIG ORDER",       icon:"🧾", desc:"A bulk order lands in your lap!",   effect:{kind:"gain", amount:140}},
+  {tag:"REVIEW BOOST",    icon:"⭐", desc:"Great reviews lift your brand!",    effect:{kind:"gain", amount:100}},
+  {tag:"POTHOLE SEASON",  icon:"🕳️", desc:"Repairs eat into profits.",         effect:{kind:"lose", amount:65}},
+  {tag:"LUCKY DRAW",      icon:"🎟️", desc:"You win a lucky draw!",            effect:{kind:"gain", amount:120}},
+];
+
+const MARKETS = [
+  {name:"Stable Market",      desc:"No special effects this round.",            cat:null, mult:1},
+  {name:"Technology Boom",    desc:"Technology businesses earn +25% this round.",cat:"tech",  mult:1.25},
+  {name:"Food Festival",      desc:"Food businesses earn +25% this round.",     cat:"food",  mult:1.25},
+  {name:"Travel Surge",       desc:"Travel businesses earn +25% this round.",   cat:"travel",mult:1.25},
+  {name:"Culture Wave",       desc:"Culture businesses earn +25% this round.",  cat:"culture",mult:1.25},
+  {name:"Entertainment Craze",desc:"Entertainment businesses earn +25% this round.",cat:"ent",mult:1.25},
+  {name:"Retail Rush",        desc:"Retail businesses earn +25% this round.",   cat:"retail",mult:1.25},
+  {name:"Market Slump",       desc:"All businesses earn -15% this round.",      cat:"ALL",   mult:0.85},
+  {name:"Boom Season",        desc:"All businesses earn +15% this round.",      cat:"ALL",   mult:1.15},
+];
+
+const START_MONEY = 1500;
+const LAP_BONUS = 200;
+const TARGET_ROUNDS = 20;
+
+/* ----------------------------- STATE ----------------------------- */
+let G = null; // game state
+
+function newGame(names, tokens){
+  const players = names.map((n,i)=>({
+    id:i, name:n||("Player "+(i+1)), token:TOKENS[tokens[i]],
+    money:START_MONEY, pos:0, alive:true, prevPos:0,
+  }));
+  // assign businesses
+  const businesses = BIZ.map((b,i)=>({
+    ...b, slot:BIZ_SLOTS[i], owner:null, level:1,
+  }));
+  G = {
+    players, businesses,
+    turn:0, round:1, rolled:false, ended:false,
+    market:MARKETS[0],
+    log:[],
+    lastDice:[0,0],
+    pendingResolve:null, // callback after modal closes
+  };
+  buildBoard();
+  go();
+}
+
+/* ----------------------------- BOARD BUILD ----------------------------- */
+function buildBoard(){
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  // order: 0..39
+  for(let i=0;i<40;i++){
+    const sp = document.createElement("div");
+    sp.className = "space";
+    sp.dataset.idx = i;
+    sp.setAttribute("role","gridcell");
+    sp.tabIndex = 0;
+    const spec = SPECIALS[i];
+    let inner = "";
+    if(spec){
+      sp.classList.add("special", "sp-"+spec.type);
+      inner = `<div class="sicon">${spec.icon}</div>
+               <div class="sname">${spec.name}</div>`;
+    } else {
+      const biz = G.businesses.find(b=>b.slot===i);
+      if(biz){
+        sp.classList.add("cat-"+biz.cat, "biz");
+        inner = `<div class="scolor"></div>
+                 <div class="sname">${biz.name}</div>
+                 <div class="scat">${CATS[biz.cat].label} · ${biz.city}</div>
+                 <div class="scost">₹${biz.price}</div>`;
+      }
+    }
+    sp.innerHTML = inner + `<div class="slevel"></div><div class="stokens"></div>`;
+    sp.addEventListener("click", ()=>showSpaceInfo(i));
+    sp.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();showSpaceInfo(i);} });
+    board.appendChild(sp);
+  }
+}
+
+function spaceEl(i){ return document.querySelector('.space[data-idx="'+i+'"]'); }
+
+function renderBoardState(){
+  // ownership + level indicators
+  G.businesses.forEach(b=>{
+    const el = spaceEl(b.slot);
+    if(!el) return;
+    el.classList.remove("cat-food","cat-travel","cat-tech","cat-culture","cat-ent","cat-retail");
+    el.classList.add("cat-"+b.cat);
+    const lvl = el.querySelector(".slevel");
+    lvl.innerHTML = "";
+    if(b.owner!==null){
+      const p = G.players[b.owner];
+      for(let k=0;k<b.level;k++){ const i=document.createElement("i"); lvl.appendChild(i); }
+    }
+  });
+  // tokens
+  for(let i=0;i<40;i++){
+    const el = spaceEl(i); if(!el) continue;
+    el.querySelector(".stokens").innerHTML = "";
+  }
+  G.players.forEach(p=>{
+    if(!p.alive) return;
+    const el = spaceEl(p.pos);
+    if(!el) return;
+    const t = el.querySelector(".stokens");
+    const s = document.createElement("span");
+    s.textContent = p.token.icon;
+    s.title = p.name;
+    s.style.filter = "drop-shadow(0 1px 1px rgba(0,0,0,.25))";
+    t.appendChild(s);
+  });
+  // active space
+  document.querySelectorAll(".space.active").forEach(e=>e.classList.remove("active"));
+  const cur = G.players[G.turn];
+  if(cur && cur.alive) spaceEl(cur.pos)?.classList.add("active");
+}
+
+/* ----------------------------- CORE RENDER ----------------------------- */
+function go(){
+  document.getElementById("setupScreen").classList.remove("active");
+  document.getElementById("gameScreen").classList.add("active");
+  renderAll();
+}
+
+function renderAll(){
+  renderBoardState();
+  renderTurn();
+  renderPlayersMini();
+  renderMarket();
+  renderLog();
+}
+
+function renderTurn(){
+  const p = G.players[G.turn];
+  document.getElementById("roundLabel").textContent = `Round ${G.round} / ${TARGET_ROUNDS}`;
+  document.getElementById("whoLabel").innerHTML = `<span class="tok">${p.token.icon}</span> ${escapeHtml(p.name)}`;
+  document.getElementById("moneyLabel").textContent = "₹"+fmt(p.money);
+  document.getElementById("rollBtn").disabled = G.rolled || G.ended;
+  document.getElementById("endTurnBtn").disabled = !G.rolled || G.ended;
+  document.getElementById("rollMsg").textContent = G.rolled ? "Space resolved — end your turn." : "Click Roll to begin your turn.";
+  renderDice(G.lastDice[0], G.lastDice[1], false);
+}
+
+function renderPlayersMini(){
+  const box = document.getElementById("playersMini");
+  box.innerHTML = "";
+  G.players.forEach((p,i)=>{
+    const c = document.createElement("div");
+    c.className = "player-chip" + (i===G.turn?" current":"") + (!p.alive?" elim":"");
+    c.innerHTML = `<span class="tok">${p.token.icon}</span>
+      <span>${escapeHtml(p.name)}</span>
+      <span class="pm">₹${fmt(p.money)}</span>`;
+    box.appendChild(c);
+  });
+}
+
+function renderMarket(){
+  document.getElementById("marketName").textContent = G.market.name;
+  document.getElementById("marketDesc").textContent = G.market.desc;
+}
+
+function renderLog(){
+  const list = document.getElementById("logList");
+  list.innerHTML = "";
+  G.log.slice(-60).forEach(line=>{
+    const d = document.createElement("div");
+    d.className = "log-line";
+    d.innerHTML = line;
+    list.appendChild(d);
+  });
+  const panel = document.getElementById("logPanel");
+  panel.scrollTop = panel.scrollHeight;
+}
+
+function logMsg(html){
+  G.log.push(html);
+  renderLog();
+}
+
+/* ----------------------------- DICE ----------------------------- */
+function renderDice(a,b,rolling){
+  const area = document.getElementById("diceArea");
+  area.innerHTML = "";
+  const d1 = makeDie(a, rolling);
+  const d2 = makeDie(b, rolling);
+  area.appendChild(d1); area.appendChild(d2);
+}
+function makeDie(v, rolling){
+  const d = document.createElement("div");
+  d.className = "die" + (rolling?" rolling":"");
+  // 3x3 grid pips
+  const map = {
+    0:[0,0,0,0,0,0,0,0,0],
+    1:[0,0,0,0,1,0,0,0,0],
+    2:[1,0,0,0,0,0,0,0,1],
+    3:[1,0,0,0,1,0,0,0,1],
+    4:[1,0,1,0,0,0,1,0,1],
+    5:[1,0,1,0,1,0,1,0,1],
+    6:[1,0,1,1,0,1,1,0,1],
+  };
+  const pips = map[v] || map[0];
+  for(let i=0;i<9;i++){
+    const p = document.createElement("span");
+    p.className = "pip" + (pips[i]?"":" hide");
+    d.appendChild(p);
+  }
+  return d;
+}
+
+/* ----------------------------- TURN FLOW ----------------------------- */
+async function onRoll(){
+  if(G.rolled || G.ended) return;
+  G.rolled = true;
+  document.getElementById("rollBtn").disabled = true;
+
+  // animate
+  renderDice(0,0,true);
+  const msg = document.getElementById("rollMsg");
+  msg.textContent = "Rolling…";
+  let ticks = 0;
+  const anim = setInterval(()=>{
+    renderDice(1+Math.floor(Math.random()*6), 1+Math.floor(Math.random()*6), true);
+    ticks++;
+    if(ticks>10){ clearInterval(anim); }
+  }, 70);
+  await wait(750);
+
+  const d1 = 1+Math.floor(Math.random()*6);
+  const d2 = 1+Math.floor(Math.random()*6);
+  G.lastDice = [d1,d2];
+  renderDice(d1,d2,false);
+  const total = d1+d2;
+  msg.textContent = `You rolled ${total}`;
+  logMsg(`<span class="lt">${escapeHtml(G.players[G.turn].name)}</span> rolled ${total}.`);
+
+  await movePlayer(total);
+  await resolveSpace();
+  renderAll();
+  // end turn button enabled via renderTurn
+  renderTurn();
+}
+
+async function movePlayer(steps){
+  const p = G.players[G.turn];
+  p.prevPos = p.pos;
+  for(let i=0;i<steps;i++){
+    p.pos = (p.pos+1)%40;
+    if(p.pos===0){
+      // passed startup
+      p.money += LAP_BONUS;
+      logMsg(`<span class="lt">${escapeHtml(p.name)}</span> completed a lap: +₹${LAP_BONUS}.`);
+      flashMoney(true);
+    }
+    renderBoardState();
+    await wait(90);
+  }
+  // highlight destination
+  spaceEl(p.pos)?.classList.add("active");
+}
+
+async function resolveSpace(){
+  const p = G.players[G.turn];
+  const spec = SPECIALS[p.pos];
+  if(spec){
+    await handleSpecial(spec);
+  } else {
+    const biz = G.businesses.find(b=>b.slot===p.pos);
+    if(biz) await handleBusiness(biz);
+  }
+}
+
+async function handleSpecial(spec){
+  const p = G.players[G.turn];
+  switch(spec.type){
+    case "startup": // already handled on pass; if landed exactly, small bonus
+      p.money += 100;
+      logMsg(`<span class="lt">${escapeHtml(p.name)}</span> landed on Startup: +₹100.`);
+      flashMoney(true);
+      break;
+    case "news":
+      await drawEvent();
+      break;
+    case "market":
+      pickMarket();
+      logMsg(`<span class="lt">${escapeHtml(p.name)}</span> triggered the Market: <b>${escapeHtml(G.market.name)}</b>.`);
+      break;
+    case "festival": {
+      // collect small bonus per business owned
+      const owned = G.businesses.filter(b=>b.owner===p.id);
+      const amt = owned.length * 20;
+      if(amt>0){ p.money += amt; logMsg(`<span class="lt">${escapeHtml(p.name)}</span> festival bonus: +₹${amt} (${owned.length} businesses).`); flashMoney(true); }
+      else logMsg(`<span class="lt">${escapeHtml(p.name)}</span> enjoyed the Festival (no businesses to benefit).`);
+      break;
+    }
+    case "travel": {
+      const tgt = spec.target;
+      logMsg(`<span class="lt">${escapeHtml(p.name)}</span> took the ${escapeHtml(spec.name)} to space ${tgt+1}.`);
+      p.pos = tgt;
+      renderBoardState();
+      await wait(300);
+      // resolve destination (but avoid infinite travel loop: only resolve non-travel)
+      const destSpec = SPECIALS[tgt];
+      if(destSpec && destSpec.type==="travel"){
+        // no re-trigger
+      } else {
+        await resolveSpace();
+      }
+      break;
+    }
+    case "tax": {
+      const amt = spec.amount;
+      logMsg(`<span class="lt">${escapeHtml(p.name)}</span> paid ${escapeHtml(spec.name)}: -₹${amt}.`);
+      await pay(p, amt, null);
+      break;
+    }
+    case "rest":
+      logMsg(`<span class="lt">${escapeHtml(p.name)}</span> rests at the Rest Stop.`);
+      break;
+    case "bonus": {
+      const amt = 150;
+      p.money += amt;
+      logMsg(`<span class="lt">${escapeHtml(p.name)}</span> got a Lucky Break: +₹${amt}.`);
+      flashMoney(true);
+      break;
+    }
+  }
+  renderAll();
+}
+
+function pickMarket(){
+  // pick a market different from current
+  const pool = MARKETS.filter(m=>m.name!==G.market.name);
+  G.market = pool[Math.floor(Math.random()*pool.length)];
+  renderMarket();
+}
+
+async function drawEvent(){
+  const ev = EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  const p = G.players[G.turn];
+  await showEvent(ev);
+  const e = ev.effect;
+  if(e.kind==="gain"){
+    p.money += e.amount; flashMoney(true);
+    logMsg(`<b>${escapeHtml(ev.tag)}</b>: ${escapeHtml(p.name)} +₹${e.amount}.`);
+  } else if(e.kind==="lose"){
+    logMsg(`<b>${escapeHtml(ev.tag)}</b>: ${escapeHtml(p.name)} -₹${e.amount}.`);
+    await pay(p, e.amount, null);
+  } else if(e.kind==="move"){
+    logMsg(`<b>${escapeHtml(ev.tag)}</b>: ${escapeHtml(p.name)} moves ${e.amount>0?"+":""}${e.amount} spaces.`);
+    const steps = e.amount;
+    if(steps>0){
+      for(let i=0;i<steps;i++){ p.pos=(p.pos+1)%40; if(p.pos===0){p.money+=LAP_BONUS;logMsg(`<span class="lt">${escapeHtml(p.name)}</span> lap: +₹${LAP_BONUS}.`);} renderBoardState(); await wait(80); }
+    } else {
+      for(let i=0;i< -steps;i++){ p.pos=(p.pos-1+40)%40; renderBoardState(); await wait(80); }
+    }
+    spaceEl(p.pos)?.classList.add("active");
+    await resolveSpace();
+  }
+  renderAll();
+}
+
+/* ----------------------------- BUSINESS ----------------------------- */
+function incomeFor(biz){
+  let inc = biz.base * biz.level;
+  // market multiplier
+  if(G.market.cat==="ALL") inc = Math.round(inc * G.market.mult);
+  else if(G.market.cat===biz.cat) inc = Math.round(inc * G.market.mult);
+  // city bonus: +20% if owner has all businesses in that city (>=2 and owns all of them)
+  return inc;
+}
+
+function cityBonusFor(ownerId){
+  // returns list of cities where owner owns >=2 and owns all businesses in that city
+  const cities = {};
+  G.businesses.forEach(b=>{
+    if(b.owner===ownerId){ (cities[b.city]=cities[b.city]||[]).push(b); }
+  });
+  const bonuses = [];
+  for(const c in cities){
+    const owned = cities[c];
+    const total = G.businesses.filter(b=>b.city===c).length;
+    if(owned.length>=2 && owned.length===total){
+      bonuses.push(c);
+    }
+  }
+  return bonuses;
+}
+
+function hasCityBonus(ownerId, biz){
+  return cityBonusFor(ownerId).includes(biz.city);
+}
+
+async function handleBusiness(biz){
+  const p = G.players[G.turn];
+  if(biz.owner===null){
+    // offer buy
+    showBuyModal(biz);
+  } else if(biz.owner===p.id){
+    // own land: offer upgrade
+    showOwnLandModal(biz);
+  } else {
+    // pay rent
+    const owner = G.businesses.find(b=>b===biz).owner;
+    let inc = incomeFor(biz);
+    if(hasCityBonus(owner, biz)) inc = Math.round(inc*1.5);
+    logMsg(`<span class="lt">${escapeHtml(p.name)}</span> landed on ${escapeHtml(biz.name)} (owned by ${escapeHtml(G.players[owner].name)}): pays ₹${inc}.`);
+    await pay(p, inc, owner);
+  }
+}
+
+/* ----------------------------- PAY / BANKRUPTCY ----------------------------- */
+async function pay(p, amount, toId){
+  if(p.money >= amount){
+    p.money -= amount;
+    if(toId!==null){
+      G.players[toId].money += amount;
+      flashMoney(false, toId);
+    }
+    flashMoney(false, p.id);
+    renderAll();
+    return true;
+  }
+  // need to resolve
+  logMsg(`<span class="lt">${escapeHtml(p.name)}</span> owes ₹${amount} but only has ₹${fmt(p.money)}.`);
+  await resolveDebt(p, amount, toId);
+  renderAll();
+  return p.alive;
+}
+
+async function resolveDebt(p, amount, toId){
+  // give player chance to sell upgrades/businesses
+  await showDebtModal(p, amount, toId);
+  // after modal flow, check
+  if(p.money >= amount){
+    p.money -= amount;
+    if(toId!==null){ G.players[toId].money += amount; flashMoney(false,toId); }
+    flashMoney(false,p.id);
+    logMsg(`<span class="lt">${escapeHtml(p.name)}</span> settled ₹${amount}.`);
+    return;
+  }
+  // cannot pay -> eliminate, transfer assets to creditor (or bank)
+  p.alive = false;
+  logMsg(`<span class="lt">${escapeHtml(p.name)}</span> went BANKRUPT and is out of the game.`);
+  if(toId!==null){
+    G.businesses.forEach(b=>{ if(b.owner===p.id){ b.owner=toId; b.level=1; }});
+    G.players[toId].money += p.money;
+    p.money = 0;
+    logMsg(`Assets of ${escapeHtml(p.name)} transferred to ${escapeHtml(G.players[toId].name)}.`);
+  } else {
+    G.businesses.forEach(b=>{ if(b.owner===p.id){ b.owner=null; b.level=1; }});
+    p.money = 0;
+  }
+}
+
+/* ----------------------------- MODALS ----------------------------- */
+function showModal(html){
+  const back = document.getElementById("modalBack");
+  const box = document.getElementById("modalBox");
+  box.innerHTML = html;
+  back.classList.add("show");
+  back.setAttribute("aria-hidden","false");
+  // focus first button or close
+  setTimeout(()=>{ const b = box.querySelector("button"); if(b) b.focus(); }, 30);
+}
+function closeModal(){
+  const back = document.getElementById("modalBack");
+  back.classList.remove("show");
+  back.setAttribute("aria-hidden","true");
+  document.getElementById("modalBox").innerHTML = "";
+  if(G && G.pendingResolve){ const cb = G.pendingResolve; G.pendingResolve=null; cb(); }
+}
+
+function showBuyModal(biz){
+  const p = G.players[G.turn];
+  const canAfford = p.money >= biz.price;
+  showModal(`
+    <h3>${CATS[biz.cat].icon} ${escapeHtml(biz.name)}</h3>
+    <div class="sub">${CATS[biz.cat].label} · ${escapeHtml(biz.city)}</div>
+    <div class="buy-price">₹${biz.price}</div>
+    <div class="info-grid">
+      <span>Base income</span><span>₹${biz.base}</span>
+      <span>Level 1 income</span><span>₹${biz.base}</span>
+      <span>Upgrade to L2</span><span>₹${Math.round(biz.price*0.6)}</span>
+      <span>Upgrade to L3</span><span>₹${Math.round(biz.price*1.0)}</span>
+    </div>
+    <div class="actions">
+      <button class="btn-ghost" id="mSkip" type="button">Skip</button>
+      <button class="btn-primary" id="mBuy" type="button" ${canAfford?"":"disabled"}>Buy Business</button>
+    </div>
+  `);
+  document.getElementById("mSkip").onclick = ()=>{ closeModal(); };
+  document.getElementById("mBuy").onclick = ()=>{
+    p.money -= biz.price;
+    biz.owner = p.id;
+    biz.level = 1;
+    logMsg(`<span class="lt">${escapeHtml(p.name)}</span> bought ${escapeHtml(biz.name)} for ₹${biz.price}.`);
+    flashMoney(false);
+    renderAll();
+    flashSpace(biz.slot);
+    closeModal();
+  };
+}
+
+function showOwnLandModal(biz){
+  const p = G.players[G.turn];
+  const upCost = biz.level===1?Math.round(biz.price*0.6):Math.round(biz.price*1.0);
+  const canUpgrade = biz.level<3 && p.money>=upCost;
+  const inc = incomeFor(biz);
+  const bonus = hasCityBonus(p.id, biz);
+  showModal(`
+    <h3>${CATS[biz.cat].icon} ${escapeHtml(biz.name)}</h3>
+    <div class="sub">Your business · ${CATS[biz.cat].label} · ${escapeHtml(biz.city)} ${bonus?"· 🏙️ City Bonus +50%":""}</div>
+    <div class="lvl-row">
+      <div class="lvl-card ${biz.level===1?"active":""}"><div class="ln">L1</div><div class="lv">₹${biz.base}</div></div>
+      <div class="lvl-card ${biz.level===2?"active":""}"><div class="ln">L2</div><div class="lv">₹${biz.base*2}</div></div>
+      <div class="lvl-card ${biz.level===3?"active":""}"><div class="ln">L3</div><div class="lv">₹${biz.base*3}</div></div>
+    </div>
+    <div class="info-grid">
+      <span>Current income</span><span>₹${inc}${bonus?" (×1.5)":""}</span>
+      ${biz.level<3?`<span>Upgrade cost</span><span>₹${upCost}</span>`:`<span>Status</span><span>Mega Business</span>`}
+    </div>
+    <div class="actions">
+      <button class="btn-ghost" id="mClose" type="button">Close</button>
+      ${canUpgrade?`<button class="btn-primary" id="mUp" type="button">Upgrade to L${biz.level+1} (₹${upCost})</button>`:""}
+    </div>
+  `);
+  document.getElementById("mClose").onclick = ()=>closeModal();
+  if(canUpgrade){
+    document.getElementById("mUp").onclick = ()=>{
+      p.money -= upCost;
+      biz.level += 1;
+      logMsg(`<span class="lt">${escapeHtml(p.name)}</span> upgraded ${escapeHtml(biz.name)} to Level ${biz.level}.`);
+      flashMoney(false);
+      renderAll();
+      flashSpace(biz.slot);
+      closeModal();
+    };
+  }
+}
+
+async function showEvent(ev){
+  showModal(`
+    <div class="event-card">
+      <div class="etag">BUSINESS NEWS</div>
+      <div class="eicon">${ev.icon}</div>
+      <div class="etitle">${escapeHtml(ev.tag)}</div>
+      <div class="edesc">${escapeHtml(ev.desc)}</div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="mOk" type="button">OK</button>
+    </div>
+  `);
+  return new Promise(res=>{
+    document.getElementById("mOk").onclick = ()=>{ closeModal(); res(); };
+    G.pendingResolve = res; // in case closed other way
+  });
+}
+
+function showDebtModal(p, amount, toId){
+  const owedTo = toId!==null?G.players[toId].name:"the Bank";
+  // list sellable upgrades and businesses
+  const owned = G.businesses.filter(b=>b.owner===p.id);
+  let sellRows = "";
+  owned.forEach(b=>{
+    const sellVal = Math.round(b.price * (b.level===1?0.5:b.level===2?0.75:1.0));
+    sellRows += `<div class="trade-item">
+      <span>${CATS[b.cat].icon} ${escapeHtml(b.name)} (L${b.level}) — sell ₹${sellVal}</span>
+      <button class="btn-ghost" data-sell="${b.slot}" type="button" style="padding:4px 10px;font-size:11px">Sell</button>
+    </div>`;
+  });
+  showModal(`
+    <h3>💸 Debt to Pay</h3>
+    <div class="sub">${escapeHtml(p.name)} owes ₹${amount} to ${escapeHtml(owedTo)}. You have ₹${fmt(p.money)}.</div>
+    <p style="font-size:13px;font-weight:600;color:var(--ink-soft)">Sell upgrades or businesses to raise cash. Selling a business resets it to the bank.</p>
+    <div class="trade-list">${sellRows || "<div class='trade-item'>No businesses to sell.</div>"}</div>
+    <div class="actions">
+      <button class="btn-ghost" id="mGiveUp" type="button">Declare Bankruptcy</button>
+      <button class="btn-primary" id="mDone" type="button">Done Selling</button>
+    </div>
+  `);
+  return new Promise(res=>{
+    document.getElementById("mDone").onclick = ()=>{ closeModal(); res(); };
+    document.getElementById("mGiveUp").onclick = ()=>{ closeModal(); res(); };
+    document.querySelectorAll("[data-sell]").forEach(btn=>{
+      btn.onclick = ()=>{
+        const slot = parseInt(btn.dataset.sell,10);
+        const b = G.businesses.find(x=>x.slot===slot);
+        if(!b) return;
+        if(b.level>1){
+          // downgrade
+          const refund = Math.round(b.price*0.3);
+          p.money += refund;
+          b.level -= 1;
+          logMsg(`<span class="lt">${escapeHtml(p.name)}</span> downgraded ${escapeHtml(b.name)} to L${b.level} (+₹${refund}).`);
+        } else {
+          // sell business to bank
+          const sellVal = Math.round(b.price*0.5);
+          p.money += sellVal;
+          b.owner = null; b.level = 1;
+          logMsg(`<span class="lt">${escapeHtml(p.name)}</span> sold ${escapeHtml(b.name)} for ₹${sellVal}.`);
+        }
+        renderAll();
+        closeModal();
+        showDebtModal(p, amount, toId).then(()=>res());
+      };
+    });
+  });
+}
+
+/* ----------------------------- TRADE ----------------------------- */
+function openTrade(){
+  if(G.ended) return;
+  const me = G.players[G.turn];
+  const others = G.players.filter(p=>p.alive && p.id!==me.id);
+  if(others.length===0){ return; }
+  let otherOpts = others.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+  showModal(`
+    <h3>🤝 Propose a Trade</h3>
+    <div class="sub">You are ${escapeHtml(me.name)}. Pick a partner and offer.</div>
+    <div style="margin:8px 0"><label style="font-weight:700;font-size:13px">Trade with:</label>
+      <select id="tPartner" class="trade-amt" style="margin-left:8px">${otherOpts}</select></div>
+    <div class="lvl-row" style="gap:10px">
+      <div class="trade-col">
+        <h4>You offer</h4>
+        <div class="trade-list" id="tOfferBiz"></div>
+        <label style="font-size:12px;font-weight:700">Cash ₹</label>
+        <input type="number" id="tOfferCash" class="trade-amt" value="0" min="0" />
+      </div>
+      <div class="trade-col">
+        <h4>Partner offers</h4>
+        <div class="trade-list" id="tWantBiz"></div>
+        <label style="font-size:12px;font-weight:700">Cash ₹</label>
+        <input type="number" id="tWantCash" class="trade-amt" value="0" min="0" />
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-ghost" id="tCancel" type="button">Cancel</button>
+      <button class="btn-primary" id="tPropose" type="button">Propose Trade</button>
+    </div>
+  `);
+  const partnerSel = document.getElementById("tPartner");
+  function renderLists(){
+    const pid = parseInt(partnerSel.value,10);
+    const partner = G.players[pid];
+    document.getElementById("tOfferBiz").innerHTML = bizChecklist(me.id, "off");
+    document.getElementById("tWantBiz").innerHTML = bizChecklist(pid, "want");
+  }
+  partnerSel.onchange = renderLists;
+  renderLists();
+  document.getElementById("tCancel").onclick = ()=>closeModal();
+  document.getElementById("tPropose").onclick = ()=>{
+    const pid = parseInt(partnerSel.value,10);
+    const partner = G.players[pid];
+    const offerBiz = slotsFromList("off");
+    const wantBiz = slotsFromList("want");
+    const offerCash = Math.max(0, parseInt(document.getElementById("tOfferCash").value||"0",10));
+    const wantCash = Math.max(0, parseInt(document.getElementById("tWantCash").value||"0",10));
+    if(offerCash>me.money){ alert("You don't have that much cash."); return; }
+    if(wantCash>partner.money){ alert(partner.name+" doesn't have that much cash."); return; }
+    proposeTrade(me, partner, offerBiz, offerCash, wantBiz, wantCash);
+  };
+}
+
+function bizChecklist(ownerId, prefix){
+  const owned = G.businesses.filter(b=>b.owner===ownerId);
+  if(owned.length===0) return "<div class='trade-item'>No businesses.</div>";
+  return owned.map(b=>`<label class="trade-item"><input type="checkbox" data-slot="${b.slot}" data-pre="${prefix}" /> ${CATS[b.cat].icon} ${escapeHtml(b.name)} (L${b.level})</label>`).join("");
+}
+function slotsFromList(prefix){
+  const slots=[];
+  document.querySelectorAll(`input[data-pre="${prefix}"]:checked`).forEach(c=>slots.push(parseInt(c.dataset.slot,10)));
+  return slots;
+}
+
+function proposeTrade(me, partner, offerBiz, offerCash, wantBiz, wantCash){
+  // show confirmation to partner (simulated: ask the current player to accept on partner's behalf)
+  const offerNames = offerBiz.map(s=>escapeHtml(G.businesses.find(b=>b.slot===s).name)).join(", ")||"—";
+  const wantNames = wantBiz.map(s=>escapeHtml(G.businesses.find(b=>b.slot===s).name)).join(", ")||"—";
+  showModal(`
+    <h3>🤝 Trade Proposal</h3>
+    <div class="sub">${escapeHtml(me.name)} → ${escapeHtml(partner.name)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="trade-col">
+        <h4>${escapeHtml(me.name)} offers</h4>
+        <div style="font-size:13px;font-weight:600">${offerNames}</div>
+        <div style="font-weight:800;color:var(--brand2);margin-top:4px">₹${offerCash}</div>
+      </div>
+      <div class="trade-col">
+        <h4>${escapeHtml(partner.name)} offers</h4>
+        <div style="font-size:13px;font-weight:600">${wantNames}</div>
+        <div style="font-weight:800;color:var(--brand2);margin-top:4px">₹${wantCash}</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-ghost" id="tReject" type="button">Reject</button>
+      <button class="btn-primary" id="tAccept" type="button">Accept</button>
+    </div>
+  `);
+  document.getElementById("tReject").onclick = ()=>{ logMsg(`<span class="lt">${escapeHtml(partner.name)}</span> rejected the trade.`); closeModal(); };
+  document.getElementById("tAccept").onclick = ()=>{
+    // execute
+    me.money -= offerCash; partner.money += offerCash;
+    partner.money -= wantCash; me.money += wantCash;
+    offerBiz.forEach(s=>{ const b=G.businesses.find(x=>x.slot===s); if(b) b.owner=partner.id; });
+    wantBiz.forEach(s=>{ const b=G.businesses.find(x=>x.slot===s); if(b) b.owner=me.id; });
+    logMsg(`<span class="lt">Trade</span>: ${escapeHtml(me.name)} ↔ ${escapeHtml(partner.name)} completed.`);
+    renderAll();
+    closeModal();
+  };
+}
+
+/* ----------------------------- MANAGE PANEL ----------------------------- */
+function openManage(){
+  if(G.ended) return;
+  const me = G.players[G.turn];
+  const owned = G.businesses.filter(b=>b.owner===me.id);
+  let rows = "";
+  if(owned.length===0) rows = "<div class='trade-item'>You own no businesses.</div>";
+  else rows = owned.map(b=>{
+    const upCost = b.level<3?(b.level===1?Math.round(b.price*0.6):Math.round(b.price*1.0)):"—";
+    const canUp = b.level<3 && me.money>=upCost;
+    return `<div class="trade-item">
+      <span>${CATS[b.cat].icon} ${escapeHtml(b.name)} (L${b.level}) — ₹${incomeFor(b)}/visit</span>
+      ${b.level<3?`<button class="btn-ghost" data-up="${b.slot}" type="button" style="padding:4px 10px;font-size:11px" ${canUp?"":"disabled"}>Upgrade ₹${upCost}</button>`:""}
+    </div>`;
+  }).join("");
+  const bonuses = cityBonusFor(me.id);
+  showModal(`
+    <h3>🧰 ${escapeHtml(me.name)}'s Portfolio</h3>
+    <div class="sub">Cash: ₹${fmt(me.money)} · Businesses: ${owned.length} · City Bonuses: ${bonuses.length}</div>
+    ${bonuses.length?`<div style="font-size:12px;font-weight:700;color:var(--brand2);margin-bottom:8px">🏙️ City Bonuses: ${bonuses.map(escapeHtml).join(", ")}</div>`:""}
+    <div class="trade-list">${rows}</div>
+    <div class="actions"><button class="btn-primary" id="mClose" type="button">Close</button></div>
+  `);
+  document.getElementById("mClose").onclick = ()=>closeModal();
+  document.querySelectorAll("[data-up]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const slot = parseInt(btn.dataset.up,10);
+      const b = G.businesses.find(x=>x.slot===slot);
+      if(!b) return;
+      const upCost = b.level===1?Math.round(b.price*0.6):Math.round(b.price*1.0);
+      if(me.money<upCost) return;
+      me.money -= upCost;
+      b.level += 1;
+      logMsg(`<span class="lt">${escapeHtml(me.name)}</span> upgraded ${escapeHtml(b.name)} to L${b.level}.`);
+      flashMoney(false); renderAll(); flashSpace(b.slot);
+      openManage(); // refresh
+    };
+  });
+}
+
+/* ----------------------------- INFO PANEL ----------------------------- */
+function showSpaceInfo(i){
+  const spec = SPECIALS[i];
+  const title = document.getElementById("infoTitle");
+  const sub = document.getElementById("infoSub");
+  const body = document.getElementById("infoBody");
+  const actions = document.getElementById("infoActions");
+  actions.innerHTML = "";
+  if(spec){
+    title.textContent = spec.name;
+    sub.textContent = spec.type.toUpperCase();
+    let desc = "";
+    if(spec.type==="startup") desc = "Collect ₹"+LAP_BONUS+" when you pass. Landing here: +₹100.";
+    else if(spec.type==="news") desc = "Draw a Business News event card.";
+    else if(spec.type==="market") desc = "Roll a new Market condition affecting a category.";
+    else if(spec.type==="festival") desc = "Earn ₹20 per business you own.";
+    else if(spec.type==="travel") desc = "Ride to the other express junction.";
+    else if(spec.type==="tax") desc = "Pay ₹"+spec.amount+" to the Bank.";
+    else if(spec.type==="rest") desc = "Nothing happens. Take a breath.";
+    else if(spec.type==="bonus") desc = "Collect ₹150 from the Bank.";
+    body.innerHTML = `<div class="row"><span>Effect</span><span>${escapeHtml(desc)}</span></div>`;
+  } else {
+    const biz = G.businesses.find(b=>b.slot===i);
+    if(!biz){ return; }
+    title.textContent = biz.name;
+    sub.textContent = CATS[biz.cat].label+" · "+biz.city;
+    const owner = biz.owner===null?"Unowned":G.players[biz.owner].name;
+    const inc = incomeFor(biz);
+    body.innerHTML = `
+      <div class="row"><span>Price</span><span>₹${biz.price}</span></div>
+      <div class="row"><span>Owner</span><span>${escapeHtml(owner)}</span></div>
+      <div class="row"><span>Level</span><span>L${biz.level}</span></div>
+      <div class="row"><span>Visit income</span><span>₹${inc}</span></div>
+    `;
+  }
+}
+
+/* ----------------------------- END TURN / NEXT ----------------------------- */
+function onEndTurn(){
+  if(!G.rolled || G.ended) return;
+  G.rolled = false;
+  // next player
+  let next = G.turn;
+  let safety = 0;
+  do {
+    next = (next+1)%G.players.length;
+    safety++;
+    if(safety>10) break;
+  } while(!G.players[next].alive);
+  if(next <= G.turn) G.round++;
+  G.turn = next;
+  // end condition
+  if(G.round>TARGET_ROUNDS || alivePlayers()<=1){
+    endGame();
+    return;
+  }
+  renderAll();
+  renderTurn();
+  // auto info for current space
+  showSpaceInfo(G.players[G.turn].pos);
+}
+
+function alivePlayers(){ return G.players.filter(p=>p.alive).length; }
+
+/* ----------------------------- END GAME ----------------------------- */
+function empireValue(p){
+  let v = p.money;
+  let bizCount = 0;
+  G.businesses.forEach(b=>{
+    if(b.owner===p.id){
+      bizCount++;
+      v += b.price; // business value
+      if(b.level>=2) v += Math.round(b.price*0.6);
+      if(b.level>=3) v += Math.round(b.price*1.0);
+    }
+  });
+  const bonuses = cityBonusFor(p.id).length;
+  v += bonuses * 300;
+  return {value:v, bizCount, bonuses};
+}
+
+function endGame(){
+  G.ended = true;
+  const ranked = G.players.map((p,idx)=>{
+    const ev = empireValue(p);
+    return {...p, idx, ...ev};
+  }).sort((a,b)=>b.value-a.value);
+  let rows = "";
+  const medals = ["🥇","🥈","🥉","4️⃣"];
+  ranked.forEach((r,i)=>{
+    rows += `<div class="rank-row ${i===0?"gold":""}">
+      <div class="pos">${medals[i]||"•"}</div>
+      <div class="tok">${r.token.icon}</div>
+      <div class="nm">${escapeHtml(r.name)}</div>
+      <div class="val">₹${fmt(r.value)}</div>
+    </div>`;
+  });
+  const champ = ranked[0];
+  showModal(`
+    <div class="results-card">
+      <div class="champion">🏆</div>
+      <div class="ctitle">BUSINESS CHAMPION</div>
+      <div class="csub">${escapeHtml(champ.name)} — 🏢 Business Empire: ₹${fmt(champ.value)}</div>
+      <div style="font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:10px">
+        Businesses: ${champ.bizCount} · City Bonuses: ${champ.bonuses}
+      </div>
+      <div style="text-align:left">${rows}</div>
+      <div class="actions" style="justify-content:center;margin-top:14px">
+        <button class="btn-ghost" id="rClose" type="button">Close</button>
+        <button class="btn-primary" id="rNew" type="button">New Game</button>
+      </div>
+    </div>
+  `);
+  logMsg(`🏆 Game over. Champion: ${escapeHtml(champ.name)} with ₹${fmt(champ.value)}.`);
+  document.getElementById("rClose").onclick = ()=>closeModal();
+  document.getElementById("rNew").onclick = ()=>{ closeModal(); backToMenu(); };
+}
+
+/* ----------------------------- SAVE / LOAD ----------------------------- */
+function saveGame(){
+  try{
+    localStorage.setItem("cob_save", JSON.stringify(G));
+    logMsg(`💾 Game saved.`);
+    flashToast("Game saved");
+  }catch(e){ alert("Could not save game."); }
+}
+function loadGame(){
+  const raw = localStorage.getItem("cob_save");
+  if(!raw) return false;
+  try{
+    G = JSON.parse(raw);
+    if(!G.lastDice) G.lastDice = [0,0];
+    // rebuild board references
+    buildBoard();
+    go();
+    return true;
+  }catch(e){ return false; }
+}
+function hasSave(){ return !!localStorage.getItem("cob_save"); }
+function deleteSave(){ localStorage.removeItem("cob_save"); }
+
+function backToMenu(){
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("setupScreen").classList.add("active");
+  G = null;
+  renderSetup();
+}
+
+/* ----------------------------- SETUP UI ----------------------------- */
+let setupCount = 3;
+function renderSetup(){
+  // continue banner
+  const slot = document.getElementById("continueSlot");
+  slot.innerHTML = "";
+  if(hasSave()){
+    const b = document.createElement("div");
+    b.className = "continue-banner";
+    b.innerHTML = `Continue previous game?
+      <button class="btn-primary" id="cContinue" type="button" style="padding:8px 16px;font-size:14px">Continue Game</button>
+      <button class="btn-ghost" id="cDelete" type="button" style="padding:8px 16px;font-size:14px">Delete Save</button>`;
+    slot.appendChild(b);
+    document.getElementById("cContinue").onclick = ()=>{ if(!loadGame()) alert("Save could not be loaded."); };
+    document.getElementById("cDelete").onclick = ()=>{ deleteSave(); renderSetup(); };
+  }
+  renderPlayerInputs();
+}
+
+function renderPlayerInputs(){
+  const box = document.getElementById("playerInputs");
+  box.innerHTML = "";
+  for(let i=0;i<setupCount;i++){
+    const t = TOKENS[i];
+    const row = document.createElement("div");
+    row.className = "player-row";
+    row.innerHTML = `<span class="tok">${t.icon}</span>
+      <input type="text" maxlength="14" placeholder="${t.name} Player ${i+1}" data-idx="${i}" aria-label="Player ${i+1} name" />`;
+    box.appendChild(row);
+  }
+}
+
+/* ----------------------------- EFFECTS ----------------------------- */
+function flashMoney(positive, playerId){
+  const el = document.getElementById("moneyLabel");
+  if(!el) return;
+  el.classList.remove("money-up","money-down");
+  void el.offsetWidth;
+  el.classList.add(positive?"money-up":"money-down");
+  if(positive){
+    coinFly();
+  }
+}
+function coinFly(){
+  const el = document.getElementById("moneyLabel");
+  if(!el) return;
+  const r = el.getBoundingClientRect();
+  const c = document.createElement("div");
+  c.className = "coin-fly";
+  c.textContent = "🪙";
+  c.style.left = (r.left + r.width/2 - 10) + "px";
+  c.style.top = (r.top - 6) + "px";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(), 1000);
+}
+function flashSpace(slot){
+  const el = spaceEl(slot);
+  if(!el) return;
+  el.classList.remove("owned-flash");
+  void el.offsetWidth;
+  el.classList.add("owned-flash");
+}
+
+function flashToast(msg){
+  const t = document.createElement("div");
+  t.textContent = msg;
+  t.style.cssText = "position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;box-shadow:var(--shadow);z-index:80;animation:pop .3s ease";
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition="opacity .4s"; t.style.opacity="0"; setTimeout(()=>t.remove(),420); }, 1200);
+}
+
+/* ----------------------------- UTIL ----------------------------- */
+function fmt(n){ return Math.round(n).toLocaleString("en-IN"); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+/* ----------------------------- EASTER EGGS ----------------------------- */
+function sprinkleEasterEggs(){
+  const icons = ["🥤","🚗","⭐","🪀","🎈"];
+  for(let i=0;i<5;i++){
+    const e = document.createElement("div");
+    e.className = "ee-float";
+    e.textContent = icons[i];
+    e.style.left = (5+Math.random()*90)+"vw";
+    e.style.top = (5+Math.random()*90)+"vh";
+    e.style.transform = `rotate(${Math.random()*40-20}deg)`;
+    document.body.appendChild(e);
+  }
+}
+
+/* ----------------------------- EVENTS BINDING ----------------------------- */
+document.querySelectorAll("#countRow .count-btn").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("#countRow .count-btn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    setupCount = parseInt(b.dataset.n,10);
+    renderPlayerInputs();
+  };
+});
+document.getElementById("startBtn").onclick = ()=>{
+  const inputs = document.querySelectorAll("#playerInputs input");
+  const names = [];
+  inputs.forEach((inp,i)=> names.push(inp.value.trim()) );
+  const tokens = [];
+  for(let i=0;i<setupCount;i++) tokens.push(i);
+  newGame(names, tokens);
+};
+document.getElementById("rollBtn").onclick = onRoll;
+document.getElementById("endTurnBtn").onclick = onEndTurn;
+document.getElementById("tradeBtn").onclick = openTrade;
+document.getElementById("manageBtn").onclick = openManage;
+document.getElementById("saveBtn").onclick = saveGame;
+document.getElementById("menuBtn").onclick = ()=>{
+  if(confirm("Return to menu? Your current game will be lost unless saved.")) backToMenu();
+};
+document.getElementById("modalBack").addEventListener("click", e=>{
+  if(e.target.id==="modalBack"){
+    // only close for non-blocking modals (info/trade/manage). For blocking (event/debt) we still allow close.
+    closeModal();
+  }
+});
+
+// keyboard: space/enter to roll or end turn when focused
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ closeModal(); return; }
+  if(G && !G.ended && !document.getElementById("modalBack").classList.contains("show")){
+    if(e.key===" " || e.key==="Enter"){
+      if(document.activeElement && document.activeElement.tagName==="INPUT") return;
+      e.preventDefault();
+      if(!G.rolled){ onRoll(); }
+      else { onEndTurn(); }
+    }
+  }
+});
+
+// init
+renderSetup();
+sprinkleEasterEggs();
+
+document.getElementById("howToBtn").onclick = ()=>{
+  document.getElementById("setupScreen").classList.remove("active");
+  document.getElementById("howToScreen").classList.add("active");
+};
+document.getElementById("htpBackBtn").onclick = ()=>{
+  document.getElementById("howToScreen").classList.remove("active");
+  document.getElementById("setupScreen").classList.add("active");
+};
+</script>
+</body>
+</html>
