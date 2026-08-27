@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🎮 Clickables — Click-O-Business — Printable Generator</title>
+<style>
+  :root{
+    --bg:#fbfaf7;
+    --card:#fff;
+    --muted:#6e6356;
+    --accent:#f2a93b;
+    --accent-dark:#e08a2b;
+    --radius:12px;
+    --shadow:0 8px 28px rgba(30,24,18,0.06);
+    --paper:#fffefb;
+    --page-padding:18mm;
+    --print-safe:6mm;
+    font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#fff 0%, #fbf7f1 100%);
+    color:#222;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    display:flex;align-items:center;gap:16px;padding:22px 28px;border-bottom:1px solid rgba(0,0,0,0.04);
+  }
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand h1{margin:0;font-size:18px}
+  .brand .sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+  .layout{display:flex;gap:18px;max-width:1300px;margin:20px auto;padding:0 18px;}
+  nav{width:300px;background:var(--card);border-radius:12px;padding:14px;box-shadow:var(--shadow);min-height:380px}
+  nav h2{font-size:14px;margin:0 0 8px}
+  .loadBox{border-radius:10px;border:1px dashed rgba(0,0,0,0.06);padding:10px;background:linear-gradient(180deg,#fff,#fff4)}
+  textarea#gameSource{width:100%;height:120px;border-radius:8px;padding:8px;border:1px solid rgba(0,0,0,0.06);font-family:monospace;font-size:12px}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:none;background:linear-gradient(180deg,var(--accent),var(--accent-dark));color:#2b1b00;cursor:pointer;font-weight:700}
+  .btn.secondary{background:transparent;border:1px solid rgba(0,0,0,0.06);color:#222}
+
+  .sections{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .sectionBtn{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:#fff;border:1px solid rgba(0,0,0,0.04);cursor:pointer}
+  .sectionBtn.active{box-shadow:inset 0 -2px 0 rgba(0,0,0,0.02);border-color:rgba(0,0,0,0.06)}
+
+  .devPanel{font-family:monospace;font-size:13px;background:linear-gradient(180deg,#fff,#fffbf5);padding:10px;border-radius:8px;border:1px dashed rgba(0,0,0,0.04);color:#1b1b1b;margin-top:12px}
+
+  main{flex:1;display:flex;flex-direction:column;gap:12px}
+  .previewPanel{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--shadow);min-height:560px;display:flex;flex-direction:column;gap:12px}
+  .previewCanvas{background:var(--paper);border-radius:8px;padding:12px;border:1px solid rgba(0,0,0,0.04);overflow:auto;flex:1;display:flex;align-items:center;justify-content:center}
+
+  .boardWrapper{width:1100px;height:800px;border-radius:14px;padding:18px;box-shadow:0 20px 48px rgba(30,24,18,0.06)}
+  .boardSVG{width:100%;height:100%}
+
+  .cardGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;width:100%}
+  .bizCard{background:#fff;border-radius:12px;padding:12px;border:1px solid rgba(0,0,0,0.04);box-shadow:0 8px 18px rgba(0,0,0,0.04);display:flex;flex-direction:column;gap:6px}
+  .bizCard h3{margin:0;font-size:15px}
+  .bizCard .muted{font-size:12px;color:var(--muted)}
+  .newsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+
+  .tokenRow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.04)}
+
+  .captureOverlay{position:fixed;inset:0;background:rgba(10,10,12,0.25);display:none;align-items:center;justify-content:center;z-index:9999}
+  .captureOverlay.active{display:flex}
+  .captureInner{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 40px 120px rgba(0,0,0,0.45)}
+
+  @media print{
+    header,nav,footer,.captureOverlay{display:none !important}
+    .previewPanel{box-shadow:none;border-radius:0;padding:0}
+    .previewCanvas{padding:0;border:none}
+    .page-break{break-after:page}
+    *{color-adjust:exact}
+    @page{size: A4; margin: 6mm; }
+  }
+
+  @media print and (min-width:1200px){
+    @page{size:A3 landscape}
+  }
+
+  @media (max-width:920px){
+    .layout{flex-direction:column;padding:12px}
+    nav{width:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="56" height="56" viewBox="0 0 64 64" style="border-radius:10px;background:linear-gradient(180deg,#fff,#fff4);box-shadow:0 6px 18px rgba(17,18,18,0.06)">
+      <rect x="6" y="10" width="52" height="44" rx="8" fill="#fff6ec" stroke="#ffd59a" stroke-width="1.5"></rect>
+      <circle cx="20" cy="28" r="6" fill="#ff7043"></circle>
+      <rect x="32" y="20" width="16" height="16" rx="4" fill="#ffe082"></rect>
+    </svg>
+    <div>
+      <h1>🎮 Clickables</h1>
+      <div class="sub">CLICK-O-BUSINESS — THE PHYSICAL EDITION</div>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="exportBtn" class="btn">Export Preview</button>
+    <button id="printBtn" class="btn secondary">Print Everything</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav>
+    <h2>Preview Sections</h2>
+    <div class="sections">
+      <div class="sectionBtn active" data-section="board">🗺️ Board</div>
+      <div class="sectionBtn" data-section="cards">🏢 Business Cards</div>
+      <div class="sectionBtn" data-section="news">📰 Business News</div>
+      <div class="sectionBtn" data-section="market">📈 Markets</div>
+      <div class="sectionBtn" data-section="money">💰 Money</div>
+      <div class="sectionBtn" data-section="tokens">🛺 Tokens</div>
+      <div class="sectionBtn" data-section="upgrades">🏗️ Upgrades</div>
+      <div class="sectionBtn" data-section="sheet">📋 Player Sheet</div>
+      <div class="sectionBtn" data-section="rules">📖 Rules</div>
+    </div>
+
+    <h2 style="margin-top:12px">Capture & Print</h2>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="captureBtn" class="btn">📸 Capture Mode</button>
+      <button id="printBoard" class="btn secondary">Print Board (A3)</button>
+    </div>
+
+    <h2 style="margin-top:12px">Data verification</h2>
+    <div class="devPanel" id="devPanel">
+      CLICK-O-BUSINESS DATA<br><br>
+      Board spaces: <span id="countBoard">0</span><br>
+      Businesses: <span id="countBiz">0</span><br>
+      Events: <span id="countEvents">0</span><br>
+      Markets: <span id="countMarkets">0</span><br>
+      Tokens: <span id="countTokens">0</span><br><br>
+      Starting money: <span id="startMoney">—</span><br>
+      Lap bonus: <span id="lapBonus">—</span><br>
+      Target rounds: <span id="targetRounds">—</span><br><br>
+      <div id="dataLoaded" style="color:#aa2">✖ Data not loaded</div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="previewPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h2 id="previewTitle">Board</h2>
+          <div style="font-size:13px;color:var(--muted)" id="previewSubtitle">Exact text and numbers come from the game's data.</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="captureToggle" class="btn secondary">Exit Capture Mode</button>
+        </div>
+      </div>
+
+      <div class="previewCanvas" id="previewCanvas">
+        <!-- preview rendered here -->
+        <div style="text-align:center;color:var(--muted)">
+          <div style="font-weight:700">Loading game data…</div>
+          <div style="margin-top:8px">If you see this message the data couldn't be loaded. The file includes the game's data — it was embedded into this generator.</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:13px;color:var(--muted)">Live preview. Use Capture Mode to hide controls for high-quality screenshots.</div>
+        <div style="display:flex;gap:8px">
+          <button id="prevSection" class="btn secondary">Prev</button>
+          <button id="nextSection" class="btn secondary">Next</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="captureOverlay" id="captureOverlay" aria-hidden>
+  <div class="captureInner" id="captureInner">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <div style="font-weight:700">Capture Mode — Press Escape to exit</div>
+      <div style="display:flex;gap:8px">
+        <button id="exitCapture" class="btn secondary">Exit Capture</button>
+      </div>
+    </div>
+    <div id="captureContent" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CLICK-O-BUSINESS — Printable Generator (data embedded)
+   All visible game text/numbers below come directly from the
+   game's original index.html that you provided.
+   ========================================================= */
+
+/* Central data object extracted from your repo's index.html */
+const CLICKOBUSINESS = {
+  tokens: [
+    {id:"auto", icon:"🛺", name:"Auto"},
+    {id:"mango", icon:"🥭", name:"Mango"},
+    {id:"kite", icon:"🪁", name:"Kite"},
+    {id:"chai", icon:"☕", name:"Chai"},
+    {id:"cycle", icon:"🚲", name:"Bicycle"},
+    {id:"rocket", icon:"🚀", name:"Rocket"},
+  ],
+  categories: {
+    food:    {label:"FOOD",          color:"var(--c-food)",   bg:"var(--c-food-bg)",   icon:"🍽️"},
+    travel:  {label:"TRAVEL",        color:"var(--c-travel)", bg:"var(--c-travel-bg)", icon:"🧭"},
+    tech:    {label:"TECHNOLOGY",    color:"var(--c-tech)",   bg:"var(--c-tech-bg)",   icon:"💻"},
+    culture: {label:"CULTURE",       color:"var(--c-culture)",bg:"var(--c-culture-bg)",icon:"🎭"},
+    ent:     {label:"ENTERTAINMENT", color:"var(--c-ent)",    bg:"var(--c-ent-bg)",    icon:"🎮"},
+    retail:  {label:"RETAIL",        color:"var(--c-retail)", bg:"var(--c-retail-bg)", icon:"🛍️"},
+  },
+  businesses: [
+    {name:"Chai Corner",    cat:"food",    city:"Mumbai",     price:200, base:40},
+    {name:"Dosa Depot",     cat:"food",    city:"Chennai",    price:220, base:44},
+    {name:"Spice Street",   cat:"food",    city:"Delhi",      price:260, base:52},
+    {name:"Mango Junction", cat:"food",    city:"Lucknow",    price:180, base:36},
+    {name:"Samosa Stand",   cat:"food",    city:"Jaipur",     price:160, base:32},
+
+    {name:"Auto Avenue",    cat:"travel",  city:"Delhi",      price:240, base:48},
+    {name:"Express Route",  cat:"travel",  city:"Pune",       price:300, base:60},
+    {name:"Coastal Cab",    cat:"travel",  city:"Goa",        price:280, base:56},
+    {name:"Metro Move",     cat:"travel",  city:"Kolkata",    price:320, base:64},
+
+    {name:"Pixel Plaza",    cat:"tech",    city:"Bengaluru",  price:360, base:72},
+    {name:"Code Café",      cat:"tech",    city:"Hyderabad",  price:340, base:68},
+    {name:"Tech Town",      cat:"tech",    city:"Chennai",    price:380, base:76},
+    {name:"Byte Bazaar",    cat:"tech",    city:"Pune",       price:300, base:60},
+
+    {name:"Craft Bazaar",   cat:"culture", city:"Jaipur",     price:220, base:44},
+    {name:"Heritage House", cat:"culture", city:"Vadodara",   price:240, base:48},
+    {name:"Festival Works", cat:"culture", city:"Kochi",      price:200, base:40},
+    {name:"Rangoli Studio", cat:"culture", city:"Lucknow",    price:180, base:36},
+
+    {name:"Cinema Square",  cat:"ent",     city:"Mumbai",     price:340, base:68},
+    {name:"Game Galaxy",    cat:"ent",     city:"Bengaluru",  price:360, base:72},
+    {name:"Music Market",   cat:"ent",     city:"Kolkata",    price:300, base:60},
+    {name:"Fun Factory",    cat:"ent",     city:"Surat",      price:260, base:52},
+
+    {name:"Silk Square",    cat:"retail",  city:"Kochi",      price:240, base:48},
+    {name:"Bangle Bazaar",  cat:"retail",  city:"Hyderabad",  price:220, base:44},
+    {name:"Textile Town",   cat:"retail",  city:"Surat",      price:280, base:56},
+    {name:"Spice Market",   cat:"retail",  city:"Vadodara",   price:200, base:40},
+    {name:"Jewel Junction", cat:"retail",  city:"Jaipur",     price:320, base:64},
+  ],
+  // Board: 40 spaces (indices 0..39). For business spaces we store biz index (into businesses array).
+  board: (function(){
+    // SPECIALS as in original source
+    const SPECIALS = {
+      0:  {type:"startup", name:"Startup",       icon:"🚀"},
+      5:  {type:"news",    name:"Business News", icon:"📰"},
+      10: {type:"travel",  name:"Express Junction", icon:"🚉", target:30},
+      13: {type:"market",  name:"Market Square", icon:"📈"},
+      15: {type:"tax",     name:"Tax Office",   icon:"🧾", amount:75},
+      18: {type:"festival", name:"Festival",     icon:"🎆"},
+      20: {type:"rest",    name:"Rest Stop",     icon:"🌴"},
+      23: {type:"news",    name:"Business News", icon:"📰"},
+      25: {type:"bonus",   name:"Lucky Break",   icon:"🎁"},
+      28: {type:"tax",     name:"Compliance",   icon:"🧾", amount:100},
+      30: {type:"travel",  name:"Coastal Express", icon:"🚉", target:10},
+      33: {type:"news",    name:"Business News", icon:"📰"},
+      35: {type:"market",  name:"Market Square", icon:"📈"},
+      38: {type:"festival",name:"Festival",     icon:"🎆"},
+    };
+    const BIZ_SLOTS = [1,2,3,4,6,7,8,9,11,12,14,16,17,19,21,22,24,26,27,29,31,32,34,36,37,39];
+    const board = [];
+    for(let i=0;i<40;i++){
+      if(SPECIALS[i]) board[i] = Object.assign({index:i}, SPECIALS[i]);
+      else {
+        const bizIndex = BIZ_SLOTS.indexOf(i);
+        if(bizIndex !== -1) board[i] = {type:'business', index:bizIndex}; else board[i] = {type:'empty', index:i};
+      }
+    }
+    return board;
+  })(),
+  events: [
+    {tag:"FESTIVAL RUSH",   icon:"🎆", desc:"Customers are everywhere!",          effect:{kind:"gain", amount:120}},
+    {tag:"MONSOON MAYHEM",  icon:"🌧️", desc:"Heavy rain slows business.",         effect:{kind:"lose", amount:80}},
+    {tag:"CRICKET FEVER",   icon:"🏏", desc:"Everyone is distracted by the match.",effect:{kind:"lose", amount:60}},
+    {tag:"TOURIST BOOM",    icon:"📸", desc:"Visitors flood the city!",          effect:{kind:"gain", amount:150}},
+    {tag:"TRAFFIC JAM",     icon:"🚦", desc:"Getting anywhere takes forever.",   effect:{kind:"move", amount:-3}},
+    {tag:"VIRAL HIT",       icon:"🔥", desc:"A marketing video goes viral!",     effect:{kind:"gain", amount:100}},
+    {tag:"POWER CUT",       icon:"💡", desc:"Outages hit your shops hard.",      effect:{kind:"lose", amount:90}},
+    {tag:"INVESTOR CALL",   icon:"🤝", desc:"An angel investor loves your work.",effect:{kind:"gain", amount:200}},
+    {tag:"SUPPLY DELAY",    icon:"📦", desc:"Shipments are late this week.",     effect:{kind:"lose", amount:70}},
+    {tag:"FESTIVE BONUS",   icon:"🪔", desc:"Holiday sales shine!",              effect:{kind:"gain", amount:130}},
+    {tag:"STRIKE NOTICE",   icon:"📢", desc:"A bandh disrupts trade.",           effect:{kind:"lose", amount:110}},
+    {tag:"STARTUP AWARD",   icon:"🏆", desc:"You win a business award!",         effect:{kind:"gain", amount:160}},
+    {tag:"ROAD TRIP",       icon:"🛣️", desc:"A shortcut speeds you along.",      effect:{kind:"move", amount:3}},
+    {tag:"LOAN REMINDER",   icon:"🏦", desc:"A small repayment comes due.",      effect:{kind:"lose", amount:85}},
+    {tag:"POP-UP SUCCESS",  icon:"🎪", desc:"Your pop-up shop is a hit!",        effect:{kind:"gain", amount:90}},
+    {tag:"HEATWAVE",        icon:"☀️", desc:"Cooling costs spike.",              effect:{kind:"lose", amount:75}},
+    {tag:"BIG ORDER",       icon:"🧾", desc:"A bulk order lands in your lap!",   effect:{kind:"gain", amount:140}},
+    {tag:"REVIEW BOOST",    icon:"⭐", desc:"Great reviews lift your brand!",    effect:{kind:"gain", amount:100}},
+    {tag:"POTHOLE SEASON",  icon:"🕳️", desc:"Repairs eat into profits.",         effect:{kind:"lose", amount:65}},
+    {tag:"LUCKY DRAW",      icon:"🎟️", desc:"You win a lucky draw!",             effect:{kind:"gain", amount:120}},
+  ],
+  markets: [
+    {name:"Stable Market",      desc:"No special effects this round.",            cat:null, mult:1},
+    {name:"Technology Boom",    desc:"Technology businesses earn +25% this round.",cat:"tech",  mult:1.25},
+    {name:"Food Festival",      desc:"Food businesses earn +25% this round.",     cat:"food",  mult:1.25},
+    {name:"Travel Surge",       desc:"Travel businesses earn +25% this round.",   cat:"travel",mult:1.25},
+    {name:"Culture Wave",       desc:"Culture businesses earn +25% this round.",  cat:"culture",mult:1.25},
+    {name:"Entertainment Craze",desc:"Entertainment businesses earn +25% this round.",cat:"ent",mult:1.25},
+    {name:"Retail Rush",        desc:"Retail businesses earn +25% this round.",   cat:"retail",mult:1.25},
+    {name:"Market Slump",       desc:"All businesses earn -15% this round.",      cat:"ALL",   mult:0.85},
+    {name:"Boom Season",        desc:"All businesses earn +15% this round.",      cat:"ALL",   mult:1.15},
+  ],
+  rules: {
+    // The game's visible rules are implemented in JS. This central object surfaces core constants.
+    startingMoney: 1500,
+    lapBonus: 200,
+    targetRounds: 20
+  },
+  economy: {
+    startingMoney: 1500,
+    lapBonus: 200,
+    targetRounds: 20
+    // No explicit denominations in the game's source; money generator will compute printable notes from prices/events.
+  }
+};
+
+/* ---------- Derived counts for dev panel ---------- */
+function refreshDevPanel(){
+  document.getElementById('countBoard').textContent = CLICKOBUSINESS.board.length;
+  document.getElementById('countBiz').textContent = CLICKOBUSINESS.businesses.length;
+  document.getElementById('countEvents').textContent = CLICKOBUSINESS.events.length;
+  document.getElementById('countMarkets').textContent = CLICKOBUSINESS.markets.length;
+  document.getElementById('countTokens').textContent = CLICKOBUSINESS.tokens.length;
+  document.getElementById('startMoney').textContent = '₹' + (CLICKOBUSINESS.economy.startingMoney || '—');
+  document.getElementById('lapBonus').textContent = '₹' + (CLICKOBUSINESS.economy.lapBonus || '—');
+  document.getElementById('targetRounds').textContent = CLICKOBUSINESS.economy.targetRounds || '—';
+  const loaded = CLICKOBUSINESS.board.length>0 && CLICKOBUSINESS.businesses.length>0;
+  document.getElementById('dataLoaded').textContent = loaded ? '✓ Data loaded from digital game' : '✖ Data not loaded';
+  document.getElementById('dataLoaded').style.color = loaded ? '#2d7a2d' : '#aa2';
+}
+refreshDevPanel();
+
+/* ---------- Utilities & SVG helpers (vector-first) ---------- */
+function categoryColor(catKey){
+  const map = CLICKOBUSINESS.categories || {};
+  if(!catKey || !map[catKey]) return '#ffcc80';
+  return getComputedStyle(document.documentElement).getPropertyValue(map[catKey].color.replace('var(','').replace(')','')) || map[catKey].color || '#ffcc80';
+}
+
+function createBusinessIllustration(catKey, w=200, h=90){
+  const ns="http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 200 90'); svg.setAttribute('width','100%'); svg.setAttribute('height','90');
+  const col = CLICKOBUSINESS.categories[catKey] ? CLICKOBUSINESS.categories[catKey].color : '#ffd54f';
+  const rect = document.createElementNS(ns,'rect'); rect.setAttribute('x','0'); rect.setAttribute('y','0'); rect.setAttribute('width','200'); rect.setAttribute('height','90'); rect.setAttribute('rx','8'); rect.setAttribute('fill','#fff'); svg.appendChild(rect);
+  const shop = document.createElementNS(ns,'rect'); shop.setAttribute('x','12'); shop.setAttribute('y','24'); shop.setAttribute('width','82'); shop.setAttribute('height','50'); shop.setAttribute('rx','6'); shop.setAttribute('fill',col); svg.appendChild(shop);
+  const roof = document.createElementNS(ns,'path'); roof.setAttribute('d','M10 28 L52 10 L94 28 Z'); roof.setAttribute('fill','#ffb74d'); svg.appendChild(roof);
+  const sign = document.createElementNS(ns,'rect'); sign.setAttribute('x','108'); sign.setAttribute('y','36'); sign.setAttribute('width','72'); sign.setAttribute('height','28'); sign.setAttribute('rx','6'); sign.setAttribute('fill','#fff3e0'); sign.setAttribute('stroke','#ffd9a8'); svg.appendChild(sign);
+  return svg;
+}
+
+function createTokenSVG(token, size=72){
+  const ns="http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 120 120'); svg.setAttribute('width',size); svg.setAttribute('height',size);
+  const circle = document.createElementNS(ns,'circle'); circle.setAttribute('cx','60'); circle.setAttribute('cy','60'); circle.setAttribute('r','46'); circle.setAttribute('fill','#fff6e8'); circle.setAttribute('stroke','#ffd9a8'); circle.setAttribute('stroke-width','2'); svg.appendChild(circle);
+  const t = document.createElementNS(ns,'text'); t.setAttribute('x','60'); t.setAttribute('y','74'); t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','44'); t.setAttribute('fill','#5a3a0c'); t.setAttribute('font-weight','700'); t.textContent = (token.icon || token.name || '?').slice(0,1); svg.appendChild(t);
+  return svg;
+}
+
+function createNewsIllustration(event){
+  const ns="http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 220 60'); svg.setAttribute('width','100%'); svg.setAttribute('height','60');
+  const rect = document.createElementNS(ns,'rect'); rect.setAttribute('x','0'); rect.setAttribute('y','0'); rect.setAttribute('width','220'); rect.setAttribute('height','60'); rect.setAttribute('rx','8'); rect.setAttribute('fill','#fff8e6'); rect.setAttribute('stroke','#ffe1b8'); svg.appendChild(rect);
+  const glyph = document.createElementNS(ns,'text'); glyph.setAttribute('x','28'); glyph.setAttribute('y','38'); glyph.setAttribute('font-size','28'); glyph.setAttribute('font-weight','700'); glyph.setAttribute('fill','#f27a4b'); glyph.textContent = event.icon || event.tag.slice(0,1); svg.appendChild(glyph);
+  return svg;
+}
+
+/* ---------- Renderers (data -> visual) ---------- */
+
+const sectionsOrder = ['board','cards','news','market','money','tokens','upgrades','sheet','rules'];
+let currentSection = 'board';
+
+function renderSection(section){
+  currentSection = section;
+  document.querySelectorAll('.sectionBtn').forEach(b=>b.classList.toggle('active', b.dataset.section===section));
+  document.getElementById('previewTitle').textContent = ({
+    board:'Board',
+    cards:'Business Cards',
+    news:'Business News',
+    market:'Market Cards',
+    money:'Money',
+    tokens:'Player Tokens',
+    upgrades:'Upgrade Markers',
+    sheet:'Player Sheets',
+    rules:'Rules'
+  })[section] || section;
+  const canvas = document.getElementById('previewCanvas'); canvas.innerHTML='';
+  if(section==='board') renderBoard(canvas);
+  else if(section==='cards') renderBusinessCards(canvas);
+  else if(section==='news') renderNews(canvas);
+  else if(section==='market') renderMarkets(canvas);
+  else if(section==='money') renderMoney(canvas);
+  else if(section==='tokens') renderTokens(canvas);
+  else if(section==='upgrades') renderUpgrades(canvas);
+  else if(section==='sheet') renderPlayerSheet(canvas);
+  else if(section==='rules') renderRules(canvas);
+}
+
+/* Board: draws the 40 spaces using board array. Keeps exact order. */
+function renderBoard(container){
+  const board = CLICKOBUSINESS.board;
+  const ns="http://www.w3.org/2000/svg";
+  const width=1100, height=800;
+  const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox',`0 0 ${width} ${height}`); svg.classList.add('boardSVG');
+
+  const bg = document.createElementNS(ns,'rect'); bg.setAttribute('x','0'); bg.setAttribute('y','0'); bg.setAttribute('width',width); bg.setAttribute('height',height); bg.setAttribute('rx','18'); bg.setAttribute('fill','#fffdf6'); bg.setAttribute('stroke','#f3e4cf'); svg.appendChild(bg);
+
+  const pad=56;
+  const innerW = width - pad*2;
+  const innerH = height - pad*2;
+  const perSide = 10; // approximate
+  const wCell = innerW / perSide;
+  const hCell = innerH / perSide;
+
+  // coordinates array round the perimeter: top, right, bottom, left
+  const coords = [];
+  // top row left->right (0..9)
+  for(let i=0;i<10;i++) coords.push([pad + i*wCell, pad, wCell, hCell]);
+  // right column top->bottom (10..19)
+  for(let i=0;i<10;i++) coords.push([pad + innerW - wCell, pad + i*hCell, wCell, hCell]);
+  // bottom row right->left (20..29)
+  for(let i=0;i<10;i++) coords.push([pad + innerW - (i+1)*wCell, pad + innerH - hCell, wCell, hCell]);
+  // left column bottom->top (30..39)
+  for(let i=0;i<10;i++) coords.push([pad, pad + innerH - (i+1)*hCell, wCell, hCell]);
+
+  for(let i=0;i<40;i++){
+    const sp = board[i] || {type:'empty', index:i, name:'Space '+(i+1)};
+    const [x,y,wc,hc] = coords[i] || [pad,pad,wCell,hCell];
+    const g = document.createElementNS(ns,'g'); g.setAttribute('transform',`translate(${x},${y})`);
+    const r = document.createElementNS(ns,'rect'); r.setAttribute('x','2'); r.setAttribute('y','2'); r.setAttribute('width',String(wc-4)); r.setAttribute('height',String(hc-4)); r.setAttribute('rx','8'); r.setAttribute('fill','#fff'); r.setAttribute('stroke','rgba(0,0,0,0.04)');
+    g.appendChild(r);
+
+    if(sp.type==='business'){
+      const biz = CLICKOBUSINESS.businesses[sp.index];
+      const color = CLICKOBUSINESS.categories[biz.cat] ? CLICKOBUSINESS.categories[biz.cat].color : '#ffd54f';
+      const pill = document.createElementNS(ns,'rect'); pill.setAttribute('x','8'); pill.setAttribute('y','8'); pill.setAttribute('width',String(Math.max(44, wc-24))); pill.setAttribute('height','14'); pill.setAttribute('rx','8'); pill.setAttribute('fill', color);
+      g.appendChild(pill);
+      const nm = document.createElementNS(ns,'text'); nm.setAttribute('x','12'); nm.setAttribute('y','36'); nm.setAttribute('font-size','11'); nm.setAttribute('font-weight','700'); nm.setAttribute('fill','#2b2b2b'); nm.textContent = biz.name;
+      g.appendChild(nm);
+      const city = document.createElementNS(ns,'text'); city.setAttribute('x','12'); city.setAttribute('y', String(hc-12)); city.setAttribute('font-size','9'); city.setAttribute('fill','#6d6d6d'); city.textContent = biz.city;
+      g.appendChild(city);
+      const price = document.createElementNS(ns,'text'); price.setAttribute('x', String(wc-12)); price.setAttribute('y', String(hc-12)); price.setAttribute('font-size','11'); price.setAttribute('font-weight','800'); price.setAttribute('fill','#1b5e20'); price.setAttribute('text-anchor','end'); price.textContent = '₹' + biz.price;
+      g.appendChild(price);
+    } else {
+      // special
+      const name = sp.name || sp.type;
+      const icon = sp.icon || '';
+      const iconT = document.createElementNS(ns,'text'); iconT.setAttribute('x','12'); iconT.setAttribute('y','36'); iconT.setAttribute('font-size','18'); iconT.textContent = icon;
+      g.appendChild(iconT);
+      const nameT = document.createElementNS(ns,'text'); nameT.setAttribute('x','12'); nameT.setAttribute('y', String(hc-12)); nameT.setAttribute('font-size','11'); nameT.setAttribute('fill','#6d6d6d'); nameT.textContent = name;
+      g.appendChild(nameT);
+    }
+    svg.appendChild(g);
+  }
+
+  // central logo
+  const cg = document.createElementNS(ns,'g'); cg.setAttribute('transform',`translate(${width/2 - 140}, ${height/2 - 140})`);
+  const crect = document.createElementNS(ns,'rect'); crect.setAttribute('x','0'); crect.setAttribute('y','0'); crect.setAttribute('width','280'); crect.setAttribute('height','280'); crect.setAttribute('rx','24'); crect.setAttribute('fill','#fff7ee'); crect.setAttribute('stroke','#ffe1b8');
+  cg.appendChild(crect);
+  const ctext = document.createElementNS(ns,'text'); ctext.setAttribute('x','140'); ctext.setAttribute('y','150'); ctext.setAttribute('text-anchor','middle'); ctext.setAttribute('font-size','28'); ctext.setAttribute('font-weight','800'); ctext.setAttribute('fill','#6d3a0c'); ctext.textContent = 'CLICK-O-BUSINESS';
+  cg.appendChild(ctext);
+  svg.appendChild(cg);
+
+  container.appendChild(svg);
+}
+
+/* Business Cards */
+function renderBusinessCards(container){
+  const list = CLICKOBUSINESS.businesses;
+  const grid = document.createElement('div'); grid.className='cardGrid';
+  list.forEach((b,idx)=>{
+    const card = document.createElement('div'); card.className='bizCard';
+    const accent = document.createElement('div'); accent.style.height='8px'; accent.style.borderRadius='6px'; accent.style.background = CLICKOBUSINESS.categories[b.cat] ? CLICKOBUSINESS.categories[b.cat].color : '#ffd54f';
+    card.appendChild(accent);
+    const title = document.createElement('h3'); title.textContent = b.name; card.appendChild(title);
+    const cat = document.createElement('div'); cat.className='muted'; cat.textContent = (CLICKOBUSINESS.categories[b.cat] ? CLICKOBUSINESS.categories[b.cat].label : b.cat);
+    card.appendChild(cat);
+    const city = document.createElement('div'); city.className='muted'; city.textContent = b.city; card.appendChild(city);
+    const ill = createBusinessIllustration(b.cat); ill.style.height='70px'; card.appendChild(ill);
+    const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center';
+    const price = document.createElement('div'); price.style.fontWeight='800'; price.textContent = 'BUY ₹' + b.price; row.appendChild(price);
+    const base = document.createElement('div'); base.style.fontSize='13px'; base.style.color='#3a6b3a'; base.style.fontWeight='700'; base.textContent = 'BASE ₹' + b.base; row.appendChild(base);
+    card.appendChild(row);
+    grid.appendChild(card);
+  });
+  container.appendChild(grid);
+}
+
+/* News cards */
+function renderNews(container){
+  const list = CLICKOBUSINESS.events;
+  const grid = document.createElement('div'); grid.className='newsGrid';
+  list.forEach(ev=>{
+    const card = document.createElement('div'); card.style.background='#fffaf0'; card.style.border='1px solid #ffe8c9'; card.style.borderRadius='12px'; card.style.padding='12px';
+    const tag = document.createElement('div'); tag.style.fontWeight='800'; tag.textContent = ev.tag; card.appendChild(tag);
+    const iconWrap = document.createElement('div'); iconWrap.style.margin='6px 0'; iconWrap.appendChild(createNewsIllustration(ev)); card.appendChild(iconWrap);
+    const desc = document.createElement('div'); desc.style.color='#4a4a4a'; desc.style.fontWeight='600'; desc.textContent = ev.desc; card.appendChild(desc);
+    const eff = document.createElement('div'); eff.style.marginTop='8px'; eff.style.fontSize='13px'; eff.style.color='#2b5a8a';
+    eff.textContent = ev.effect ? (ev.effect.kind + (ev.effect.amount ? ' ' + ev.effect.amount : '')) : '';
+    card.appendChild(eff);
+    grid.appendChild(card);
+  });
+  container.appendChild(grid);
+}
+
+/* Markets */
+function renderMarkets(container){
+  const list = CLICKOBUSINESS.markets;
+  const grid = document.createElement('div'); grid.className='newsGrid';
+  list.forEach(m=>{
+    const card = document.createElement('div'); card.style.background='#fff'; card.style.border='1px solid rgba(0,0,0,0.04)'; card.style.borderRadius='12px'; card.style.padding='12px';
+    const title = document.createElement('div'); title.style.fontWeight='800'; title.textContent = m.name; card.appendChild(title);
+    const desc = document.createElement('div'); desc.style.color='#4a4a4a'; desc.style.marginTop='6px'; desc.textContent = m.desc; card.appendChild(desc);
+    const mult = document.createElement('div'); mult.style.marginTop='8px'; mult.style.fontWeight='700'; mult.textContent = (m.mult ? ('Multiplier: ' + m.mult) : '');
+    card.appendChild(mult);
+    grid.appendChild(card);
+  });
+  container.appendChild(grid);
+}
+
+/* Money generator:
+   The original game does not define printed denominations. To avoid inventing content,
+   this generator derives a reasonable set of denominations from business prices and event amounts.
+   It does not alter game data — it only computes denominations for printable currency.
+*/
+function renderMoney(container){
+  container.innerHTML='';
+  const prices = CLICKOBUSINESS.businesses.map(b=>b.price);
+  const eventsValues = CLICKOBUSINESS.events.map(e=>e.effect && e.effect.amount).filter(Boolean);
+  const max = Math.max(...prices, ...eventsValues, CLICKOBUSINESS.economy.startingMoney);
+  // select practical denominations: 50, 100, 200, 500, 1000 but clipped to cover max
+  const possible = [50,100,200,500,1000,2000];
+  const denominations = possible.filter(d=>d<=Math.max(1000, Math.ceil(max/100)*100));
+  const wrapper = document.createElement('div'); wrapper.style.display='flex'; wrapper.style.flexWrap='wrap'; wrapper.style.gap='10px';
+  denominations.forEach(d=>{
+    const n = createMoneyNote(d);
+    wrapper.appendChild(n);
+  });
+  container.appendChild(wrapper);
+}
+
+function createMoneyNote(value){
+  const wrap = document.createElement('div'); wrap.style.width='240px';
+  const ns="http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 220 120'); svg.setAttribute('width','220'); svg.setAttribute('height','120');
+  const rect = document.createElementNS(ns,'rect'); rect.setAttribute('x','6'); rect.setAttribute('y','6'); rect.setAttribute('width','208'); rect.setAttribute('height','108'); rect.setAttribute('rx','12'); rect.setAttribute('fill','#fff8e6'); rect.setAttribute('stroke','#ffdca6'); svg.appendChild(rect);
+  const big = document.createElementNS(ns,'text'); big.setAttribute('x','110'); big.setAttribute('y','70'); big.setAttribute('text-anchor','middle'); big.setAttribute('font-size','36'); big.setAttribute('font-weight','800'); big.setAttribute('fill','#b76b00'); big.textContent = '₹' + value; svg.appendChild(big);
+  const tiny = document.createElementNS(ns,'text'); tiny.setAttribute('x','20'); tiny.setAttribute('y','26'); tiny.setAttribute('font-size','10'); tiny.textContent = 'Clickables Bank'; svg.appendChild(tiny);
+  wrap.appendChild(svg);
+  return wrap;
+}
+
+/* Tokens */
+function renderTokens(container){
+  const tokens = CLICKOBUSINESS.tokens;
+  const box = document.createElement('div'); box.style.display='flex'; box.style.flexDirection='column'; box.style.gap='8px';
+  tokens.forEach(t=>{
+    const row = document.createElement('div'); row.className='tokenRow';
+    const svgWrap = createTokenSVG(t,64);
+    row.appendChild(svgWrap);
+    const col = document.createElement('div');
+    const name = document.createElement('div'); name.style.fontWeight='800'; name.textContent = t.name;
+    const id = document.createElement('div'); id.style.color='var(--muted)'; id.textContent = t.icon;
+    col.appendChild(name); col.appendChild(id);
+    row.appendChild(col);
+    const standee = document.createElement('div'); standee.style.marginLeft='auto'; standee.style.fontSize='13px'; standee.style.color='var(--muted)'; standee.textContent = 'Folded standee';
+    row.appendChild(standee);
+    box.appendChild(row);
+  });
+  container.appendChild(box);
+}
+
+/* Upgrades: generate markers for levels 1..3 (game uses level 1..3) */
+function renderUpgrades(container){
+  const levels = [1,2,3];
+  const row = document.createElement('div'); row.style.display='flex'; row.style.gap='8px';
+  levels.forEach(l=>{
+    const ns="http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 120 60'); svg.setAttribute('width','140'); svg.setAttribute('height','70');
+    const r = document.createElementNS(ns,'rect'); r.setAttribute('x','2'); r.setAttribute('y','2'); r.setAttribute('width','116'); r.setAttribute('height','56'); r.setAttribute('rx','10'); r.setAttribute('fill','#fff'); r.setAttribute('stroke','#f3e4cf'); svg.appendChild(r);
+    const t = document.createElementNS(ns,'text'); t.setAttribute('x','60'); t.setAttribute('y','36'); t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','24'); t.setAttribute('font-weight','800'); t.textContent = 'L' + l; svg.appendChild(t);
+    row.appendChild(svg);
+  });
+  container.appendChild(row);
+}
+
+/* Player sheet (A4) */
+function renderPlayerSheet(container){
+  const sheet = document.createElement('div'); sheet.style.width='720px'; sheet.style.borderRadius='10px'; sheet.style.padding='18px'; sheet.style.background='#fffdf9'; sheet.style.border='1px solid #f3e9dc';
+  const header = document.createElement('div'); header.style.display='flex'; header.style.justifyContent='space-between'; header.innerHTML = '<div style="font-weight:800">Player</div><div style="font-size:13px;color:var(--muted)">Token</div>';
+  sheet.appendChild(header);
+  const fields = document.createElement('div'); fields.style.marginTop='12px';
+  fields.innerHTML = `
+    <div style="display:flex;gap:12px">
+      <div style="flex:1">
+        <div style="font-weight:700">Cash</div>
+        <div style="font-size:18px;margin-top:6px">₹${CLICKOBUSINESS.economy.startingMoney}</div>
+      </div>
+      <div style="flex:2">
+        <div style="font-weight:700">Businesses</div>
+        <div style="margin-top:6px;color:var(--muted);font-size:13px">Write owned businesses here</div>
+      </div>
+    </div>
+  `;
+  sheet.appendChild(fields);
+  container.appendChild(sheet);
+}
+
+/* Rules: show the extracted constants and minimal extracted mechanics */
+function renderRules(container){
+  const div = document.createElement('div'); div.style.maxWidth='860px';
+  const title = document.createElement('div'); title.style.fontWeight='800'; title.style.fontSize='18px'; title.textContent = 'Rules (extracted from the game)';
+  div.appendChild(title);
+  const list = document.createElement('div'); list.style.marginTop='12px';
+  list.innerHTML = `
+    <div style="margin-bottom:8px"><b>Starting money:</b> ₹${CLICKOBUSINESS.rules.startingMoney}</div>
+    <div style="margin-bottom:8px"><b>Lap bonus:</b> ₹${CLICKOBUSINESS.rules.lapBonus}</div>
+    <div style="margin-bottom:8px"><b>Target rounds:</b> ${CLICKOBUSINESS.rules.targetRounds}</div>
+    <div style="margin-top:12px;color:var(--muted)"><b>Note:</b> This rules summary is a direct reflection of the game's data constants. The full gameplay mechanics are implemented in the original game's JavaScript (turns, dice, buying, upgrades, events).</div>
+  `;
+  div.appendChild(list);
+  container.appendChild(div);
+}
+
+/* ---------- Preview & UI wiring ---------- */
+document.querySelectorAll('.sectionBtn').forEach(b=>{
+  b.addEventListener('click', ()=> renderSection(b.dataset.section));
+});
+
+document.getElementById('nextSection').addEventListener('click', ()=>{
+  const idx = (sectionsOrder.indexOf(currentSection) + 1) % sectionsOrder.length;
+  renderSection(sectionsOrder[idx]);
+});
+document.getElementById('prevSection').addEventListener('click', ()=>{
+  const idx = (sectionsOrder.indexOf(currentSection) - 1 + sectionsOrder.length) % sectionsOrder.length;
+  renderSection(sectionsOrder[idx]);
+});
+
+/* Capture mode */
+const captureOverlay = document.getElementById('captureOverlay');
+const captureContent = document.getElementById('captureContent');
+function enterCaptureMode(){
+  captureOverlay.classList.add('active');
+  const canvas = document.getElementById('previewCanvas').cloneNode(true);
+  captureContent.innerHTML = '';
+  captureContent.appendChild(canvas);
+  document.body.style.overflow = 'hidden';
+}
+function exitCaptureMode(){
+  captureOverlay.classList.remove('active');
+  captureContent.innerHTML = '';
+  document.body.style.overflow = '';
+}
+document.getElementById('captureBtn').addEventListener('click', enterCaptureMode);
+document.getElementById('exitCapture').addEventListener('click', exitCaptureMode);
+document.getElementById('captureToggle').addEventListener('click', exitCaptureMode);
+window.addEventListener('keydown',(e)=>{ if(e.key==='Escape') exitCaptureMode(); });
+
+/* Export preview (SVG -> PNG) */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const canvas = document.getElementById('previewCanvas');
+  const svg = canvas.querySelector('svg');
+  if(!svg){ alert('No SVG content available — use Capture Mode and screenshot for PNG.'); return; }
+  const serializer = new XMLSerializer(); const svgStr = serializer.serializeToString(svg);
+  const blob = new Blob([svgStr], {type:'image/svg+xml;charset=utf-8'}); const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = function(){
+    const cvs = document.createElement('canvas'); cvs.width = img.width; cvs.height = img.height;
+    const ctx = cvs.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cvs.width,cvs.height); ctx.drawImage(img,0,0);
+    URL.revokeObjectURL(url);
+    const png = cvs.toDataURL('image/png');
+    const a = document.createElement('a'); a.href = png; a.download = 'clickobusiness-preview.png'; a.click();
+  };
+  img.onerror = function(){ alert('Export failed — use Capture Mode + screenshot for a high-quality PNG.'); };
+  img.src = url;
+});
+
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+document.getElementById('printBoard').addEventListener('click', ()=> { renderSection('board'); setTimeout(()=> window.print(), 200); });
+
+/* Initial render */
+renderSection('board');
+
+</script>
+</body>
+</html>
