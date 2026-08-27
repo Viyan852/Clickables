@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clickables</title>
+
+<style>
+:root{
+  --primary:#32A899;
+  --accent:#13C22C;
+  --white:#FFFFFF;
+  --max-width:1100px;
+  --tile-size:96px;
+  --big-tile-size:160px;
+  --gutter:18px;
+  --bg:#ffffff;
+  --shadow:0 8px 30px rgba(0,0,0,.07);
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  height:100%;
+  margin:0;
+  background:var(--bg);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  cursor:url('assets/cursor/star.svg') 12 12,auto;
+  color:#111;
+}
+
+button,
+a,
+.tile,
+.figure{
+  cursor:url('assets/cursor/star.svg') 12 12,pointer;
+}
+
+.wrap{
+  max-width:var(--max-width);
+  margin:36px auto;
+  padding:0 20px;
+}
+
+/* HEADER */
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.brand{
+  line-height:1;
+}
+
+.brand h1{
+  margin:0;
+  font-size:18px;
+  letter-spacing:.6px;
+  color:var(--primary);
+}
+
+.brand p{
+  margin:6px 0 0;
+  font-size:12px;
+  color:#444;
+}
+
+.top-controls{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  font-size:14px;
+}
+
+.control-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:transparent;
+  border:1px solid rgba(50,168,153,.12);
+  padding:8px 12px;
+  border-radius:999px;
+  color:#222;
+  text-decoration:none;
+  transition:
+    transform .12s ease,
+    box-shadow .12s ease,
+    background .12s ease;
+  user-select:none;
+  font-weight:600;
+}
+
+.control-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(50,168,153,.08);
+  background:rgba(50,168,153,.02);
+}
+
+.control-btn:active{
+  transform:translateY(0);
+}
+
+/* RANDOM POPUP */
+
+.loading-pop{
+  position:fixed;
+  right:18px;
+  top:66px;
+  background:var(--white);
+  border-radius:10px;
+  padding:8px 12px;
+  box-shadow:var(--shadow);
+  font-size:13px;
+  color:#333;
+  display:none;
+  z-index:2000;
+}
+
+/* MAIN */
+
+main{
+  margin-top:28px;
+  margin-bottom:48px;
+}
+
+.intro{
+  text-align:left;
+  margin-bottom:18px;
+}
+
+.intro h2{
+  margin:0 0 6px;
+  font-size:16px;
+  color:#111;
+}
+
+.intro p{
+  margin:0;
+  font-size:13px;
+  color:#555;
+}
+
+/* PLAYFIELD */
+
+.field{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--gutter);
+  align-items:flex-start;
+  padding:20px;
+  justify-content:center;
+  min-height:320px;
+}
+
+/* TILES */
+
+.tile{
+  width:var(--tile-size);
+  height:var(--tile-size);
+  border-radius:12px;
+  background:var(--white);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.06);
+  transition:
+    transform .18s cubic-bezier(.2,.8,.2,1),
+    box-shadow .18s,
+    filter .18s;
+  position:relative;
+  overflow:hidden;
+  text-decoration:none;
+  color:#111;
+  font-weight:600;
+  font-size:12px;
+}
+
+.tile img{
+  max-width:84%;
+  max-height:84%;
+  display:block;
+  pointer-events:none;
+}
+
+.tile .label{
+  position:absolute;
+  bottom:6px;
+  left:6px;
+  right:6px;
+  font-size:11px;
+  color:#222;
+  text-align:center;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,0),
+    rgba(255,255,255,.95)
+  );
+  padding:4px 6px;
+  border-radius:6px;
+  backdrop-filter:blur(2px);
+}
+
+.tile:hover{
+  transform:translateY(-6px) rotate(-2deg) scale(1.04);
+  box-shadow:0 18px 44px rgba(0,0,0,.10);
+}
+
+/* CLICK-O-BUSINESS SPECIAL */
+
+.tile.feature{
+  width:var(--big-tile-size);
+  height:var(--big-tile-size);
+  border-radius:16px;
+  border:3px solid rgba(19,194,44,.08);
+  box-shadow:
+    0 18px 50px rgba(19,194,44,.08),
+    0 6px 20px rgba(0,0,0,.05);
+  font-size:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.tile.feature:hover{
+  transform:
+    translateY(-9px)
+    rotate(-2deg)
+    scale(1.06);
+  box-shadow:
+    0 24px 60px rgba(19,194,44,.13),
+    0 10px 30px rgba(0,0,0,.08);
+}
+
+/* PLACEHOLDER */
+
+.placeholder{
+  width:100%;
+  height:100%;
+  background:linear-gradient(180deg,#fff,#fbfbfb);
+  border:1px dashed rgba(0,0,0,.04);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#666;
+  font-size:12px;
+  padding:8px;
+  text-align:center;
+}
+
+/* TILE VARIATIONS */
+
+.tile.wide{
+  width:132px;
+  height:86px;
+  border-radius:12px;
+}
+
+.tile.tall{
+  width:86px;
+  height:132px;
+  border-radius:12px;
+}
+
+.tile.small{
+  width:74px;
+  height:74px;
+  border-radius:10px;
+  font-size:11px;
+}
+
+/* FOOTER */
+
+footer{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  color:#666;
+  font-size:13px;
+  padding:22px 0 60px;
+}
+
+footer a{
+  color:#666;
+  text-decoration:none;
+}
+
+footer a:hover{
+  color:var(--primary);
+  text-decoration:underline;
+}
+
+/* SODA + CAR */
+
+.figure{
+  position:fixed;
+  z-index:1200;
+  user-select:none;
+  will-change:transform;
+}
+
+.figure img{
+  display:block;
+  max-width:100%;
+  height:auto;
+  pointer-events:none;
+}
+
+.figure.soda{
+  left:22px;
+  bottom:24px;
+  width:56px;
+  height:56px;
+  transform-origin:center;
+}
+
+.figure.car{
+  right:22px;
+  bottom:24px;
+  width:92px;
+  height:48px;
+  transform-origin:center;
+}
+
+/* SODA BUBBLE */
+
+.bubble{
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) scale(.98);
+  padding:8px 12px;
+  background:var(--white);
+  border-radius:8px;
+  box-shadow:var(--shadow);
+  font-size:13px;
+  color:#222;
+  opacity:0;
+  pointer-events:none;
+  transition:
+    opacity .28s ease,
+    transform .28s ease;
+  z-index:2200;
+}
+
+.bubble.show{
+  opacity:1;
+  transform:translate(-50%,-60%) scale(1);
+}
+
+/* MOBILE */
+
+@media(max-width:820px){
+
+  .field{
+    gap:12px;
+    padding:14px;
+  }
+
+  :root{
+    --tile-size:84px;
+    --big-tile-size:148px;
+    --gutter:12px;
+  }
+
+  .tile.wide{
+    width:120px;
+    height:78px;
+  }
+}
+
+@media(max-width:480px){
+
+  :root{
+    --tile-size:72px;
+    --big-tile-size:120px;
+    --gutter:10px;
+  }
+
+  .figure.soda{
+    left:12px;
+    bottom:12px;
+    width:48px;
+    height:48px;
+  }
+
+  .figure.car{
+    right:12px;
+    bottom:12px;
+    width:72px;
+    height:40px;
+  }
+
+  .top-controls{
+    gap:6px;
+  }
+
+  .control-btn{
+    padding:7px 9px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header>
+
+  <div class="brand">
+    <h1>🎮 Clickables</h1>
+    <p>Things to click, play and discover.</p>
+  </div>
+
+  <div class="top-controls" role="navigation" aria-label="Top controls">
+
+    <button
+      id="randomBtn"
+      class="control-btn"
+      type="button"
+      aria-label="Random game"
+    >
+      🎲 Random
+    </button>
+
+    <a
+      class="control-btn"
+      href="store.html"
+      title="Store"
+      aria-label="Store"
+    >
+      🛒 Store
+    </a>
+
+  </div>
+
+</header>
+
+<div
+  class="loading-pop"
+  id="loadingPop"
+  aria-hidden="true"
+>
+  Finding something...
+</div>
+
+<main>
+
+<section class="intro">
+  <h2></h2>
+  <p></p>
+</section>
+
+<section
+  class="field"
+  id="tilesField"
+  aria-label="Playfield of clickable tiles"
+>
+
+  <!-- ==================================================
+       SPECIAL GAME: CLICK-O-BUSINESS
+       ================================================== -->
+
+  <a
+    class="tile feature"
+    href="games/click-o-business/index.html"
+    title="Click-O-Business"
+    aria-label="Click-O-Business"
+  >
+
+    <img
+      src="assets/tiles/click-o-business.png"
+      alt="Click-O-Business"
+    >
+
+    <span
+      class="label"
+      style="bottom:8px;"
+    >
+      ⭐ Click-O-Business
+    </span>
+
+  </a>
+
+
+  <!-- ==================================================
+       NORMAL GAMES
+       ================================================== -->
+
+  <a
+    class="tile"
+    href="games/the_cricket.html"
+    title="The Cricket"
+    aria-label="The Cricket"
+  >
+    <img
+      src="assets/tiles/the_cricket.png"
+      alt="The Cricket"
+    >
+    <span class="label">The Cricket</span>
+  </a>
+
+
+  <a
+    class="tile wide"
+    href="games/civilisation_builder.html"
+    title="Civilisation Builder"
+    aria-label="Civilisation Builder"
+  >
+    <img
+      src="assets/tiles/civilisation_builder.png"
+      alt="Civilisation Builder"
+    >
+    <span class="label">Civilisation Builder</span>
+  </a>
+
+
+  <a
+    class="tile tall"
+    href="games/are_you_a_scientist.html"
+    title="Are You A Scientist?"
+    aria-label="Are You A Scientist?"
+  >
+    <span class="placeholder">
+      Are You A Scientist?
+    </span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/at_depth.html"
+    title="At Depth"
+    aria-label="At Depth"
+  >
+    <span class="placeholder">At Depth</span>
+  </a>
+
+
+  <a
+    class="tile small"
+    href="games/do_nothing.html"
+    title="Do Nothing"
+    aria-label="Do Nothing"
+  >
+    <span class="placeholder">Do Nothing</span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/guess_the_price.html"
+    title="Guess The Price"
+    aria-label="Guess The Price"
+  >
+    <span class="placeholder">Guess The Price</span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/how_big_is_it.html"
+    title="How Big Is It?"
+    aria-label="How Big Is It?"
+  >
+    <span class="placeholder">How Big Is It?</span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/how_old_is_the_internet.html"
+    title="How Old Is The Internet?"
+    aria-label="How Old Is The Internet?"
+  >
+    <span class="placeholder">
+      How Old Is The Internet?
+    </span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/how_rare_are_you.html"
+    title="How Rare Are You?"
+    aria-label="How Rare Are You?"
+  >
+    <span class="placeholder">
+      How Rare Are You?
+    </span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/human_speed.html"
+    title="Human Speed"
+    aria-label="Human Speed"
+  >
+    <span class="placeholder">Human Speed</span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/i_am_not_a_robot.html"
+    title="I Am Not A Robot"
+    aria-label="I Am Not A Robot"
+  >
+    <span class="placeholder">
+      I Am Not A Robot
+    </span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/luck_test.html"
+    title="Luck Test"
+    aria-label="Luck Test"
+  >
+    <span class="placeholder">Luck Test</span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/luxury_homes.html"
+    title="Luxury Homes"
+    aria-label="Luxury Homes"
+  >
+    <span class="placeholder">Luxury Homes</span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/make_a_desecion.html"
+    title="Make A Desecion"
+    aria-label="Make A Desecion"
+  >
+    <span class="placeholder">
+      Make A Desecion
+    </span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/my_eye.html"
+    title="My Eye"
+    aria-label="My Eye"
+  >
+    <span class="placeholder">My Eye</span>
+  </a>
+
+
+  <a
+    class="tile"
+    href="games/tic-tac-toe.html"
+    title="Tic Tac Toe"
+    aria-label="Tic Tac Toe"
+  >
+    <img
+      src="assets/tiles/tic-tac-toe.png"
+      alt="Tic Tac Toe"
+    >
+    <span class="label">Tic Tac Toe</span>
+  </a>
+
+</section>
+
+</main>
+
+<footer>
+  <a href="about.html">About</a>
+  <a href="store.html">Store</a>
+  <a href="credits.html">Credits</a>
+  <a href="buy-coffee.html">Buy a coffee</a>
+</footer>
+
+</div>
+
+
+<!-- ==================================================
+     SODA EASTER EGG
+     ================================================== -->
+
+<div
+  class="figure soda"
+  id="sodaFigure"
+  role="button"
+  tabindex="0"
+  aria-label="Soda Easter egg"
+>
+  <img
+    src="assets/interactive/soda/soda-can.png"
+    alt=""
+  >
+</div>
+
+
+<!-- ==================================================
+     CAR EASTER EGG
+     ================================================== -->
+
+<div
+  class="figure car"
+  id="carFigure"
+  role="button"
+  tabindex="0"
+  aria-label="Car Easter egg"
+>
+  <img
+    src="assets/interactive/car/car.png"
+    alt=""
+  >
+</div>
+
+
+<!-- AUDIO -->
+
+<audio
+  id="sodaPop"
+  src="assets/interactive/soda/soda-pop.mp3"
+  preload="auto"
+></audio>
+
+<audio
+  id="carStart"
+  src="assets/interactive/car/car-start.mp3"
+  preload="auto"
+></audio>
+
+<audio
+  id="carMove"
+  src="assets/interactive/car/car-move.mp3"
+  preload="auto"
+  loop
+></audio>
+
+
+<div
+  class="bubble"
+  id="bubble"
+  aria-hidden="true"
+></div>
+
+
+<script>
+(function(){
+
+  /* ==================================================
+     RANDOM GAME SYSTEM
+     Click-O-Business intentionally excluded.
+     ================================================== */
+
+  const randomPool = [
+
+    'games/the_cricket.html',
+    'games/civilisation_builder.html',
+    'games/are_you_a_scientist.html',
+    'games/at_depth.html',
+    'games/do_nothing.html',
+    'games/guess_the_price.html',
+    'games/how_big_is_it.html',
+    'games/how_old_is_the_internet.html',
+    'games/how_rare_are_you.html',
+    'games/human_speed.html',
+    'games/i_am_not_a_robot.html',
+    'games/luck_test.html',
+    'games/luxury_homes.html',
+    'games/make_a_desecion.html',
+    'games/my_eye.html',
+    'games/tic-tac-toe.html'
+
+  ];
+
+
+  const randomBtn =
+    document.getElementById('randomBtn');
+
+  const loadingPop =
+    document.getElementById('loadingPop');
+
+
+  function showLoading(text,ms){
+
+    loadingPop.textContent =
+      text || 'Finding something...';
+
+    loadingPop.style.display = 'block';
+
+    loadingPop.setAttribute(
+      'aria-hidden',
+      'false'
+    );
+
+    return new Promise(resolve => {
+
+      setTimeout(() => {
+
+        loadingPop.style.display = 'none';
+
+        loadingPop.setAttribute(
+          'aria-hidden',
+          'true'
+        );
+
+        resolve();
+
+      },ms || 700);
+
+    });
+
+  }
+
+
+  randomBtn.addEventListener(
+    'click',
+    async function(){
+
+      const index =
+        Math.floor(
+          Math.random() *
+          randomPool.length
+        );
+
+      const destination =
+        randomPool[index];
+
+      await showLoading(
+        'Finding something...',
+        600 +
+        Math.floor(Math.random() * 600)
+      );
+
+      window.location.href =
+        destination;
+
+    }
+  );
+
+
+  /* ==================================================
+     SODA
+     ================================================== */
+
+  const sodaFigure =
+    document.getElementById('sodaFigure');
+
+  const sodaPop =
+    document.getElementById('sodaPop');
+
+  const bubble =
+    document.getElementById('bubble');
+
+
+  function showBubble(text){
+
+    bubble.textContent = text;
+
+    bubble.classList.add('show');
+
+    bubble.setAttribute(
+      'aria-hidden',
+      'false'
+    );
+
+    setTimeout(() => {
+
+      bubble.classList.remove('show');
+
+      bubble.setAttribute(
+        'aria-hidden',
+        'true'
+      );
+
+    },1400);
+
+  }
+
+
+  function readSodaCount(){
+
+    try{
+
+      const raw =
+        localStorage.getItem(
+          'clickables_soda_count'
+        );
+
+      const number =
+        parseInt(raw,10);
+
+      return Number.isFinite(number)
+        ? number
+        : 0;
+
+    }catch(error){
+
+      return 0;
+
+    }
+
+  }
+
+
+  function writeSodaCount(number){
+
+    try{
+
+      localStorage.setItem(
+        'clickables_soda_count',
+        String(number)
+      );
+
+    }catch(error){
+
+      /* localStorage unavailable */
+
+    }
+
+  }
+
+
+  function popSoda(){
+
+    let count =
+      readSodaCount();
+
+    count++;
+
+    writeSodaCount(count);
+
+
+    if(sodaPop){
+
+      try{
+
+        sodaPop.currentTime = 0;
+
+        const playPromise =
+          sodaPop.play();
+
+        if(playPromise){
+          playPromise.catch(() => {});
+        }
+
+      }catch(error){}
+
+    }
+
+
+    sodaFigure.style.transform =
+      'translateY(-14px) scale(1.03)';
+
+    setTimeout(() => {
+
+      sodaFigure.style.transform = '';
+
+    },260);
+
+
+    showBubble(
+      'Pop #' + count
+    );
+
+  }
+
+
+  sodaFigure.addEventListener(
+    'click',
+    popSoda
+  );
+
+
+  sodaFigure.addEventListener(
+    'keydown',
+    function(event){
+
+      if(
+        event.key === 'Enter' ||
+        event.key === ' '
+      ){
+
+        event.preventDefault();
+
+        popSoda();
+
+      }
+
+    }
+  );
+
+
+  /* ==================================================
+     CAR
+     ================================================== */
+
+  const carFigure =
+    document.getElementById('carFigure');
+
+  const carStart =
+    document.getElementById('carStart');
+
+  const carMove =
+    document.getElementById('carMove');
+
+
+  let carAnimating = false;
+  let carTimeout = null;
+
+
+  function playAudio(audio){
+
+    if(!audio) return;
+
+    try{
+
+      audio.currentTime = 0;
+
+      const promise =
+        audio.play();
+
+      if(promise){
+        promise.catch(() => {});
+      }
+
+    }catch(error){}
+
+  }
+
+
+  function stopCarAudio(){
+
+    if(!carMove) return;
+
+    try{
+
+      carMove.pause();
+
+      carMove.currentTime = 0;
+
+    }catch(error){}
+
+  }
+
+
+  function driveCar(){
+
+    if(carAnimating){
+
+      stopCar();
+
+      return;
+
+    }
+
+
+    carAnimating = true;
+
+
+    /* Engine start */
+
+    playAudio(carStart);
+
+
+    setTimeout(() => {
+
+      if(!carAnimating) return;
+
+
+      /* Engine movement */
+
+      playAudio(carMove);
+
+
+      const viewportWidth =
+        Math.max(
+          document.documentElement.clientWidth || 0,
+          window.innerWidth || 0
+        );
+
+
+      /*
+        Car starts at the bottom-right.
+        It travels completely across
+        the screen and then returns.
+      */
+
+      carFigure.style.transition =
+        'transform 1.7s linear';
+
+      carFigure.style.transform =
+        `translateX(-${viewportWidth + 160}px)`;
+
+
+      carTimeout =
+        setTimeout(() => {
+
+          if(!carAnimating) return;
+
+
+          carFigure.style.transition =
+            'transform 1s ease-in-out';
+
+          carFigure.style.transform =
+            'translateX(0)';
+
+
+          setTimeout(() => {
+
+            stopCarAudio();
+
+            carAnimating = false;
+
+            carFigure.style.transition = '';
+
+          },950);
+
+
+        },1800);
+
+
+    },100);
+
+  }
+
+
+  function stopCar(){
+
+    if(carTimeout){
+
+      clearTimeout(carTimeout);
+
+      carTimeout = null;
+
+    }
+
+
+    stopCarAudio();
+
+
+    carFigure.style.transition =
+      'transform .28s ease';
+
+    carFigure.style.transform =
+      'translateX(0)';
+
+    carAnimating = false;
+
+  }
+
+
+  carFigure.addEventListener(
+    'click',
+    driveCar
+  );
+
+
+  carFigure.addEventListener(
+    'keydown',
+    function(event){
+
+      if(
+        event.key === 'Enter' ||
+        event.key === ' '
+      ){
+
+        event.preventDefault();
+
+        driveCar();
+
+      }
+
+    }
+  );
+
+
+  /* ==================================================
+     PATH AUDIT
+     Prints all important paths in DevTools.
+     It does NOT attempt to open folders.
+     ================================================== */
+
+  const referencedPaths = [
+
+    'store.html',
+    'about.html',
+    'credits.html',
+    'buy-coffee.html',
+
+    'games/the_cricket.html',
+    'games/civilisation_builder.html',
+    'games/are_you_a_scientist.html',
+    'games/at_depth.html',
+    'games/do_nothing.html',
+    'games/guess_the_price.html',
+    'games/how_big_is_it.html',
+    'games/how_old_is_the_internet.html',
+    'games/how_rare_are_you.html',
+    'games/human_speed.html',
+    'games/i_am_not_a_robot.html',
+    'games/luck_test.html',
+    'games/luxury_homes.html',
+    'games/make_a_desecion.html',
+    'games/my_eye.html',
+    'games/tic-tac-toe.html',
+
+    /* SPECIAL */
+    'games/click-o-business/index.html',
+
+    /* TILE IMAGES */
+    'assets/tiles/click-o-business.png',
+    'assets/tiles/the_cricket.png',
+    'assets/tiles/civilisation_builder.png',
+    'assets/tiles/tic-tac-toe.png',
+
+    /* CURSOR */
+    'assets/cursor/star.svg',
+
+    /* SODA */
+    'assets/interactive/soda/soda-can.png',
+    'assets/interactive/soda/soda-pop.mp3',
+
+    /* CAR */
+    'assets/interactive/car/car.png',
+    'assets/interactive/car/car-start.mp3',
+    'assets/interactive/car/car-move.mp3'
+
+  ];
+
+
+  if(
+    window &&
+    window.console &&
+    window.console.info
+  ){
+
+    console.info(
+      'Clickables referenced paths:',
+      referencedPaths
+    );
+
+  }
+
+
+})();
+</script>
+
+</body>
+</html>

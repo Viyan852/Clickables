@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Credits | Clickables</title>
+
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f3ae.svg">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+    background:
+    radial-gradient(circle at top left,#fff7ed,transparent 35%),
+    radial-gradient(circle at bottom right,#dbeafe,transparent 35%),
+    #ffffff;
+
+    color:#111827;
+    min-height:100vh;
+}
+
+
+/* NAV */
+
+nav{
+    width:100%;
+    padding:25px 8%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:800;
+    letter-spacing:-1px;
+}
+
+.logo span{
+    background:linear-gradient(90deg,#2563eb,#9333ea);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+
+.back{
+    text-decoration:none;
+    color:#6b7280;
+    padding:10px 18px;
+    border-radius:999px;
+    background:white;
+    box-shadow:
+    0 8px 25px rgba(0,0,0,.08);
+    transition:.3s;
+}
+
+.back:hover{
+    transform:translateY(-3px);
+    color:#111827;
+}
+
+
+/* HERO */
+
+.hero{
+    text-align:center;
+    padding:60px 20px 40px;
+}
+
+
+.hero h1{
+    font-size:clamp(45px,7vw,80px);
+    letter-spacing:-4px;
+    font-weight:900;
+
+    background:
+    linear-gradient(
+    90deg,
+    #2563eb,
+    #7c3aed,
+    #ec4899
+    );
+
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+
+.hero p{
+    max-width:650px;
+    margin:20px auto;
+    font-size:20px;
+    color:#64748b;
+}
+
+
+/* CARDS */
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:40px 20px 80px;
+
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(250px,1fr));
+
+    gap:30px;
+}
+
+
+.card{
+
+    background:
+    rgba(255,255,255,.8);
+
+    backdrop-filter:blur(15px);
+
+    border-radius:30px;
+
+    padding:35px;
+
+    text-align:center;
+
+    border:1px solid rgba(0,0,0,.06);
+
+    box-shadow:
+    0 20px 60px rgba(0,0,0,.08);
+
+    transition:.35s;
+
+    position:relative;
+    overflow:hidden;
+}
+
+
+.card::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:120px;
+    height:120px;
+
+    background:
+    linear-gradient(135deg,#dbeafe,#f5d0fe);
+
+    border-radius:50%;
+
+    top:-50px;
+    right:-50px;
+
+    opacity:.5;
+
+}
+
+
+.card:hover{
+
+    transform:
+    translateY(-12px)
+    scale(1.02);
+
+    box-shadow:
+    0 30px 80px rgba(0,0,0,.12);
+
+}
+
+
+
+.icon{
+
+    width:80px;
+    height:80px;
+
+    margin:auto;
+    margin-bottom:20px;
+
+    border-radius:24px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:42px;
+
+    background:#f8fafc;
+
+}
+
+
+.card h2{
+
+    font-size:28px;
+    margin-bottom:12px;
+
+}
+
+
+.card p{
+
+    color:#64748b;
+    line-height:1.6;
+
+}
+
+
+.tag{
+
+    display:inline-block;
+
+    margin-top:20px;
+
+    padding:8px 16px;
+
+    border-radius:999px;
+
+    background:#eff6ff;
+
+    color:#2563eb;
+
+    font-size:14px;
+    font-weight:600;
+
+}
+
+
+/* FOOTER */
+
+footer{
+
+    text-align:center;
+
+    padding:30px;
+
+    color:#64748b;
+
+}
+
+
+footer a{
+
+    color:#2563eb;
+    text-decoration:none;
+    margin:0 10px;
+
+}
+
+
+
+@media(max-width:600px){
+
+.hero h1{
+    letter-spacing:-2px;
+}
+
+nav{
+    padding:20px;
+}
+
+}
+</style>
+
+</head>
+
+
+<body>
+
+
+<nav>
+
+<div class="logo">
+🎮 <span>Clickables</span>
+</div>
+
+<a class="back" href="index.html">
+← Back
+</a>
+
+</nav>
+
+
+
+<section class="hero">
+
+<h1>Credits</h1>
+
+<p>
+Built with creativity, technology, and amazing tools that helped bring Clickables to life.
+</p>
+
+</section>
+
+
+
+<section class="container">
+
+
+<div class="card">
+
+<div class="icon">
+🤖
+</div>
+
+<h2>ChatGPT</h2>
+
+<p>
+Used for brainstorming ideas, planning features, improving code structure, creating prompts, and helping build Clickables experiences.
+</p>
+
+<div class="tag">
+AI Assistant
+</div>
+
+</div>
+
+
+
+<div class="card">
+
+<div class="icon">
+🐙
+</div>
+
+<h2>GitHub</h2>
+
+<p>
+Used for code hosting, version control, project management, and keeping Clickables development organized.
+</p>
+
+<div class="tag">
+Development
+</div>
+
+</div>
+
+
+
+
+<div class="card">
+
+<div class="icon">
+🖼️
+</div>
+
+<h2>Pixabay</h2>
+
+<p>
+Used as a source for free images and creative resources that helped improve visual experiences.
+</p>
+
+<div class="tag">
+Creative Assets
+</div>
+
+</div>
+
+
+
+
+<div class="card">
+
+<div class="icon">
+🎨
+</div>
+
+<h2>Canva</h2>
+
+<p>
+Used for designing graphics, branding elements, previews, and creative visuals for Clickables.
+</p>
+
+<div class="tag">
+Design
+</div>
+
+</div>
+
+
+
+</section>
+
+
+
+
+<footer>
+
+<a href="about.html">
+About
+</a>
+
+<a href="buy-coffee.html">
+Buy me a coffee
+</a>
+
+<br><br>
+
+© <span id="year"></span> Clickables
+
+</footer>
+
+
+
+<script>
+
+document.getElementById("year").textContent =
+new Date().getFullYear();
+
+</script>
+
+
+</body>
+</html>

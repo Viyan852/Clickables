@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>About | Clickables</title>
+
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f3ae.svg">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    font-family:Inter,system-ui,sans-serif;
+
+    background:
+    radial-gradient(circle at top left,#dbeafe,transparent 35%),
+    radial-gradient(circle at bottom right,#fce7f3,transparent 35%),
+    white;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+    color:#111827;
+}
+
+.card{
+    max-width:650px;
+    background:white;
+    padding:50px;
+    border-radius:35px;
+
+    box-shadow:
+    0 25px 80px rgba(0,0,0,.1);
+
+    text-align:center;
+
+    animation:show .8s ease;
+}
+
+@keyframes show{
+    from{
+        opacity:0;
+        transform:translateY(30px);
+    }
+    to{
+        opacity:1;
+        transform:none;
+    }
+}
+
+.logo{
+    font-size:55px;
+}
+
+h1{
+    margin:15px 0;
+    font-size:45px;
+    letter-spacing:-2px;
+
+    background:
+    linear-gradient(90deg,#2563eb,#9333ea,#ec4899);
+
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+p{
+    font-size:18px;
+    color:#64748b;
+    line-height:1.8;
+}
+
+.highlight{
+    margin-top:25px;
+    padding:20px;
+    background:#f8fafc;
+    border-radius:20px;
+}
+
+a{
+    display:inline-block;
+    margin-top:30px;
+
+    padding:12px 25px;
+
+    border-radius:999px;
+
+    background:#111827;
+    color:white;
+
+    text-decoration:none;
+
+    transition:.3s;
+}
+
+a:hover{
+    transform:translateY(-4px);
+}
+
+footer{
+    margin-top:25px;
+    color:#94a3b8;
+}
+</style>
+</head>
+
+
+<body>
+
+<div class="card">
+
+<div class="logo">
+🎮
+</div>
+
+<h1>About Clickables</h1>
+
+<p>
+I am Viyan Solanki making absurd and funny things on the web.
+</p>
+
+<div class="highlight">
+
+<p>
+Clickables is a playground of games, experiments,
+interactive surprises, and creative things to explore.
+</p>
+
+</div>
+
+<p style="margin-top:20px">
+
+Inspired by the creativity of websites like
+<strong>neal.fun</strong>.
+
+</p>
+
+<p style="margin-top:20px">
+Keep clicking, exploring and having fun.
+</p>
+
+<p style="margin-top:20px">
+For queries:<br>
+<strong>viyannsolanki@outlook.com</strong>
+</p>
+
+
+<a href="index.html">
+← Back
+</a>
+
+
+<footer>
+© <span id="year"></span> Clickables
+</footer>
+
+</div>
+
+
+<script>
+document.getElementById("year").textContent =
+new Date().getFullYear();
+</script>
+
+</body>
+</html>

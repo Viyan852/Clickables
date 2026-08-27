@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Support | Clickables</title>
+
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f3ae.svg">
+
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+
+min-height:100vh;
+
+font-family:Inter,system-ui,sans-serif;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+padding:30px;
+
+background:
+radial-gradient(circle,#fef3c7,transparent 35%),
+white;
+
+}
+
+
+.card{
+
+background:white;
+
+max-width:550px;
+
+padding:50px;
+
+border-radius:35px;
+
+text-align:center;
+
+box-shadow:
+0 25px 70px rgba(0,0,0,.1);
+
+animation:up .8s ease;
+
+}
+
+
+@keyframes up{
+
+from{
+opacity:0;
+transform:translateY(30px);
+}
+
+to{
+opacity:1;
+transform:none;
+}
+
+}
+
+
+.icon{
+
+font-size:70px;
+
+}
+
+
+h1{
+
+font-size:42px;
+
+margin:20px 0;
+
+}
+
+
+p{
+
+font-size:18px;
+
+line-height:1.7;
+
+color:#64748b;
+
+}
+
+
+.message{
+
+margin-top:25px;
+
+padding:25px;
+
+border-radius:25px;
+
+background:#fff7ed;
+
+}
+
+
+a{
+
+display:inline-block;
+
+margin-top:30px;
+
+background:#111827;
+
+color:white;
+
+padding:12px 25px;
+
+border-radius:999px;
+
+text-decoration:none;
+
+}
+
+
+footer{
+
+margin-top:25px;
+
+color:#94a3b8;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="card">
+
+<div class="icon">
+☕
+</div>
+
+
+<h1>Buy me a coffee</h1>
+
+
+<div class="message">
+
+<p>
+<strong>No coffee needed ☕</strong>
+</p>
+
+<p>
+If Clickables made you think,
+smile, or waste some time —
+share it with your friends.
+</p>
+
+<p>
+That means more than coffee.
+</p>
+
+</div>
+
+
+<a href="index.html">
+← Back
+</a>
+
+
+<footer>
+© <span id="year"></span> Clickables
+</footer>
+
+
+</div>
+
+
+<script>
+
+document.getElementById("year").textContent =
+new Date().getFullYear();
+
+</script>
+
+
+</body>
+</html>
