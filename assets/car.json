@@ -1,0 +1,37 @@
+{
+  "id": "mini-car",
+  "name": "Mini Car",
+  "type": "interactive",
+  "asset": "car.png",
+
+  "interaction": {
+    "trigger": "click",
+    "action": "drive"
+  },
+
+  "animation": {
+    "direction": "right",
+    "distance": "350px",
+    "duration": 2000,
+    "return": true,
+    "returnDuration": 1800,
+    "rotation": true
+  },
+
+  "movement": {
+    "startPosition": "original",
+    "path": "straight",
+    "smooth": true
+  },
+
+  "sound": {
+    "enabled": true,
+    "file": "car-move.mp3",
+    "volume": 0.4
+  },
+
+  "accessibility": {
+    "keyboard": true,
+    "ariaLabel": "Click mini car to drive"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "soda-can",
+  "name": "Soda Can",
+  "type": "interactive",
+  "asset": "soda-can.png",
+
+  "interaction": {
+    "trigger": "click",
+    "action": "animate"
+  },
+
+  "animation": {
+    "type": "bounce",
+    "duration": 600,
+    "scale": 1.1,
+    "rotate": 8
+  },
+
+  "counter": {
+    "enabled": true,
+    "name": "sodaPopped",
+    "display": "Soda popped {count} times today",
+    "storage": "localStorage",
+    "reset": "daily"
+  },
+
+  "sound": {
+    "enabled": true,
+    "file": "soda-pop.mp3",
+    "volume": 0.5
+  },
+
+  "accessibility": {
+    "keyboard": true,
+    "ariaLabel": "Click soda can"
+  }
+}
